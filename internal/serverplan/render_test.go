@@ -61,7 +61,12 @@ func runRenderGoldenOneRefusedPlan(t *testing.T) {
 	t.Helper()
 	def := loadDef(t)
 	s := snapshotOf(t, def)
-	filterOutChannelAccessRole(s, "home-lab", "Moderator")
+	// How a role is shown stays outside own changes (ADR-0034).
+	for i := range s.Roles {
+		if s.Roles[i].Name == "Helper" {
+			s.Roles[i].ShownApart = false
+		}
+	}
 
 	res, err := Plan(def, s)
 	if err != nil {
@@ -74,10 +79,10 @@ func runRenderGoldenOneRefusedPlan(t *testing.T) {
 	}
 
 	want := "mode: own\n" +
-		"rights needed: MANAGE_ROLES, VIEW_CHANNEL\n" +
+		"rights needed: MANAGE_ROLES\n" +
 		"changes: 0\n" +
 		"refused: 1\n" +
-		"  - set-access channels[home-lab].access[moderator]: outside-own-changes\n"
+		"  - set-role-display roles[helper]: outside-own-changes\n"
 
 	if buf.String() != want {
 		t.Errorf("Render mismatch:\n--- got ---\n%s\n--- want ---\n%s", buf.String(), want)

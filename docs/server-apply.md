@@ -307,7 +307,7 @@ A refused change carries the first reason that holds, in this order.
 | `type-differs` | The channel has another type; the path does not convert |
 | `trigger-differs` | The filter rule has another trigger; Discord changes no trigger of a rule, and the path deletes nothing |
 | `not-visible` | The channel may exist hidden from the reader, or the read could not see the filter rules or the level |
-| `outside-own-changes` | The bot's role is not raised, and the change is neither the entry of an area's role on that area's channel nor a server setting |
+| `outside-own-changes` | The bot's role is not raised, and the change is none of these: a role the definition declares created, an entry the definition declares written, a server setting, an invite ([ADR-0034](adr/0034-own-mode-makes-declared-roles-and-entries.md)) |
 | `missing-feature` | The server lacks the feature the channel type needs |
 | `managed-role` | The platform or an integration manages the server role |
 | `unknown-permission-bits` | The permission entry the change would replace has a bit set that the table does not name. The change sends the whole entry and would clear it |
@@ -451,9 +451,10 @@ the order after its own creations differs from the definition:
   (`TestApplyServer_Negative_RoleAddedLaterOnAPlatformThatMovesNoRoleUp`).
 - **A role added between two roles** that stand on the server needs a place
   that a server whose roles stand without gaps does not have. The plan
-  creates the role and refuses the order step with `too-few-positions`,
-  naming the role; a person drags it to its place, and the next plan holds no
-  order step
+  holds the role's creation and refuses the order step with
+  `too-few-positions`, naming the role. A plan with a refusal is not applied,
+  so a person creates the role by hand at its place, and the next plan holds
+  no order step
   (`TestApplyServer_Negative_RoleInsertedMidOrderIsRefusedInThePlan`).
 
 ## A first set-up
@@ -564,9 +565,15 @@ already a member, and they do not say what becomes of the role and of its
 entries on channels when the bot is removed and added again (both read
 2026-10-12; [Not built, not tried](#not-built-not-tried)).
 
-Own mode writes channel entries only on area channels, and there only the entry
-of the area's role, so it writes none of the bot's entries. A person sets the
-bot's entries by hand as the definition gives them. For the hub invite, the
+Own mode creates the roles and writes the channel entries the definition
+declares, the bot's entries among them; it changes no rights, display or order
+of a role and creates or moves no channel or category
+([ADR-0034](adr/0034-own-mode-makes-declared-roles-and-entries.md)). A created
+role lands below every role on the server. When a missing role's place in the
+definition's order is higher, the plan holds its creation and refuses the order
+step (`TestPlan_OwnMode_Boundary_CreatedRoleOutOfOrder`); a plan with a refusal
+is not applied, so a person creates that role by hand at its place and plans
+again. For the hub invite, the
 entry on `rules` allows **Create Invite** (Einladung erstellen) alone and denies
 nothing. That entry needs the `rules` channel: own mode creates no channel, so
 on a server without `rules` the channel has to exist first, and until then the

@@ -546,7 +546,11 @@ func checkDefinedAccessEntries(s *Snapshot, ch *serverdef.Channel, roleMap map[s
 		claimedRoles[snapRoleName] = struct{}{}
 		snapAcc, hasEntry := snapAccess[snapRoleName]
 		if !hasEntry {
-			diffs = append(diffs, Difference{Kind: KindAccessMissing, Object: accessObj})
+			// An entry that allows and denies nothing matches an absent one: the
+			// read keeps no empty entry, so it could never be found.
+			if len(defAcc.Allow) > 0 || len(defAcc.Deny) > 0 {
+				diffs = append(diffs, Difference{Kind: KindAccessMissing, Object: accessObj})
+			}
 			continue
 		}
 		diffs = append(diffs, checkAccessDiffers(accessObj, defAcc, snapAcc)...)

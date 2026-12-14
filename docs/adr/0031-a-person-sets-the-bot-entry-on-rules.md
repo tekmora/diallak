@@ -6,6 +6,8 @@
 - **Supersedes in part**:
   [ADR-0029](0029-the-bot-creates-the-hub-invite.md),
   [ADR-0030](0030-the-hub-invite-does-not-wait-for-a-name.md)
+- **Superseded in part by**:
+  [ADR-0034](0034-own-mode-makes-declared-roles-and-entries.md)
 
 ## Context
 
