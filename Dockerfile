@@ -1,7 +1,7 @@
 # Build stage. It always runs on the platform of the machine that builds, and Go compiles for
 # the platform the image is for (TARGETOS, TARGETARCH, set by BuildKit). An image for another
 # architecture therefore needs no emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS builder
 WORKDIR /src
 COPY go.mod go.sum* ./
 # The builder runs the toolchain go.mod names, or the build stops. The image sets
