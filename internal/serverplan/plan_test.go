@@ -315,23 +315,30 @@ func TestPlan_Positive_OwnModeDeclaredObjects(t *testing.T) {
 	baseDef := loadDef(t)
 	for _, tc := range ownModeDeclaredCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			def, s := tc.setup(t, baseDef)
-			res, err := Plan(def, s)
-			if err != nil {
-				t.Fatalf("Plan failed: %v", err)
-			}
-			if res.Raised {
-				t.Fatalf("Raised = true, want own mode")
-			}
-			if !slices.ContainsFunc(res.Changes, func(c Change) bool { return c.Object == tc.wantObject }) {
-				t.Errorf("changes %+v hold no change of %q", res.Changes, tc.wantObject)
-			}
-			for _, ref := range res.Refused {
-				if ref.Object == tc.wantObject {
-					t.Errorf("%q refused: %+v", tc.wantObject, ref)
-				}
-			}
+			runOwnModeDeclaredCase(t, tc, baseDef)
 		})
+	}
+}
+
+// runOwnModeDeclaredCase holds a declared-object case to one own-mode change
+// of its object and no refusal of it.
+func runOwnModeDeclaredCase(t *testing.T, tc ownModeNegativeCase, baseDef *serverdef.Definition) {
+	t.Helper()
+	def, s := tc.setup(t, baseDef)
+	res, err := Plan(def, s)
+	if err != nil {
+		t.Fatalf("Plan failed: %v", err)
+	}
+	if res.Raised {
+		t.Fatalf("Raised = true, want own mode")
+	}
+	if !slices.ContainsFunc(res.Changes, func(c Change) bool { return c.Object == tc.wantObject }) {
+		t.Errorf("changes %+v hold no change of %q", res.Changes, tc.wantObject)
+	}
+	for _, ref := range res.Refused {
+		if ref.Object == tc.wantObject {
+			t.Errorf("%q refused: %+v", tc.wantObject, ref)
+		}
 	}
 }
 
