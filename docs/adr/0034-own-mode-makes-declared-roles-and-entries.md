@@ -30,9 +30,12 @@ is still `made-by-hand`. A right the bot does not hold at the step is still
 
 These stay outside own changes: `set-role-permissions`, `set-role-display`,
 `set-role-order`, `create-category`, `create-channel` and `move-channel`. A
-created role lands below every role on the server. A role whose place in
-`role_order` is higher is created, and the order step it then needs is refused
-(`TestPlan_OwnMode_Boundary_CreatedRoleOutOfOrder`).
+created role lands below every role on the server. For a missing role whose
+place in `role_order` is higher, the plan holds its creation and refuses the
+order step it then needs
+(`TestPlan_OwnMode_Boundary_CreatedRoleOutOfOrder`). A plan with a refusal is
+not applied, so no role is created: a person creates that role by hand at its
+place, then plans again.
 
 ## Supersedes
 

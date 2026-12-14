@@ -451,9 +451,10 @@ the order after its own creations differs from the definition:
   (`TestApplyServer_Negative_RoleAddedLaterOnAPlatformThatMovesNoRoleUp`).
 - **A role added between two roles** that stand on the server needs a place
   that a server whose roles stand without gaps does not have. The plan
-  creates the role and refuses the order step with `too-few-positions`,
-  naming the role; a person drags it to its place, and the next plan holds no
-  order step
+  holds the role's creation and refuses the order step with
+  `too-few-positions`, naming the role. A plan with a refusal is not applied,
+  so a person creates the role by hand at its place, and the next plan holds
+  no order step
   (`TestApplyServer_Negative_RoleInsertedMidOrderIsRefusedInThePlan`).
 
 ## A first set-up
@@ -568,9 +569,11 @@ Own mode creates the roles and writes the channel entries the definition
 declares, the bot's entries among them; it changes no rights, display or order
 of a role and creates or moves no channel or category
 ([ADR-0034](adr/0034-own-mode-makes-declared-roles-and-entries.md)). A created
-role lands below every role on the server; when its place in the definition's
-order is higher, the plan refuses the order step and a person drags the role
-(`TestPlan_OwnMode_Boundary_CreatedRoleOutOfOrder`). For the hub invite, the
+role lands below every role on the server. When a missing role's place in the
+definition's order is higher, the plan holds its creation and refuses the order
+step (`TestPlan_OwnMode_Boundary_CreatedRoleOutOfOrder`); a plan with a refusal
+is not applied, so a person creates that role by hand at its place and plans
+again. For the hub invite, the
 entry on `rules` allows **Create Invite** (Einladung erstellen) alone and denies
 nothing. That entry needs the `rules` channel: own mode creates no channel, so
 on a server without `rules` the channel has to exist first, and until then the

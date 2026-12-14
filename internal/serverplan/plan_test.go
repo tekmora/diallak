@@ -335,9 +335,11 @@ func runOwnModeDeclaredCase(t *testing.T, tc ownModeNegativeCase, baseDef *serve
 	if !slices.ContainsFunc(res.Changes, func(c Change) bool { return c.Object == tc.wantObject }) {
 		t.Errorf("changes %+v hold no change of %q", res.Changes, tc.wantObject)
 	}
+	// The only refusal a declared-object case may carry is the order step a
+	// role created out of place needs.
 	for _, ref := range res.Refused {
-		if ref.Object == tc.wantObject {
-			t.Errorf("%q refused: %+v", tc.wantObject, ref)
+		if ref.Action != ActionSetRoleOrder {
+			t.Errorf("refused %+v, want no refusal but the order step", ref)
 		}
 	}
 }
