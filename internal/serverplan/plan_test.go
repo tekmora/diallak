@@ -174,45 +174,9 @@ func setupOwnModeLoungeDiffers(t *testing.T, baseDef *serverdef.Definition) (*se
 	return defCopy, s
 }
 
-// ownModeNegativeCasesPart1 returns the first part of own-mode negative test cases.
-func ownModeNegativeCasesPart1() []ownModeNegativeCase {
-	return []ownModeNegativeCase{
-		{
-			name: "entry of moderator on home-lab removed",
-			setup: func(t *testing.T, baseDef *serverdef.Definition) (*serverdef.Definition, *Snapshot) {
-				t.Helper()
-				s := snapshotOf(t, baseDef)
-				removeChannelRoleAccess(s, "home-lab", "Moderator")
-				return baseDef, s
-			},
-			wantObject: "channels[home-lab].access[moderator]",
-		},
-		{
-			name:       "entry on lounge differs",
-			setup:      setupOwnModeLoungeDiffers,
-			wantObject: "channels[lounge].access[everyone]",
-		},
-		{
-			name: "a role missing",
-			setup: func(t *testing.T, baseDef *serverdef.Definition) (*serverdef.Definition, *Snapshot) {
-				t.Helper()
-				s := snapshotOf(t, baseDef)
-				var newRoles []Role
-				for _, r := range s.Roles {
-					if r.Name != "Subject guide: coding" {
-						newRoles = append(newRoles, r)
-					}
-				}
-				s.Roles = newRoles
-				return baseDef, s
-			},
-			wantObject: "roles[guide-coding]",
-		},
-	}
-}
-
-// ownModeNegativeCasesPart2 returns the second part of own-mode negative test cases.
-func ownModeNegativeCasesPart2() []ownModeNegativeCase {
+// ownModeNegativeCases returns the own-mode negative test cases: changes that
+// stay raised changes (ADR-0034).
+func ownModeNegativeCases() []ownModeNegativeCase {
 	return []ownModeNegativeCase{
 		{
 			name: "a category missing",
@@ -298,12 +262,75 @@ func runOwnModeNegativeCase(t *testing.T, tc ownModeNegativeCase, baseDef *serve
 func TestPlan_Negative_OwnModeAnythingElse(t *testing.T) {
 	baseDef := loadDef(t)
 	var tests []ownModeNegativeCase
-	tests = append(tests, ownModeNegativeCasesPart1()...)
-	tests = append(tests, ownModeNegativeCasesPart2()...)
+	tests = append(tests, ownModeNegativeCases()...)
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			runOwnModeNegativeCase(t, tc, baseDef)
+		})
+	}
+}
+
+// ownModeDeclaredCases are changes on objects the definition declares: own
+// changes since ADR-0034.
+func ownModeDeclaredCases() []ownModeNegativeCase {
+	return []ownModeNegativeCase{
+		{
+			name: "entry of moderator on home-lab removed",
+			setup: func(t *testing.T, baseDef *serverdef.Definition) (*serverdef.Definition, *Snapshot) {
+				t.Helper()
+				s := snapshotOf(t, baseDef)
+				removeChannelRoleAccess(s, "home-lab", "Moderator")
+				return baseDef, s
+			},
+			wantObject: "channels[home-lab].access[moderator]",
+		},
+		{
+			name:       "entry on lounge differs",
+			setup:      setupOwnModeLoungeDiffers,
+			wantObject: "channels[lounge].access[everyone]",
+		},
+		{
+			name: "a role missing",
+			setup: func(t *testing.T, baseDef *serverdef.Definition) (*serverdef.Definition, *Snapshot) {
+				t.Helper()
+				s := snapshotOf(t, baseDef)
+				var newRoles []Role
+				for _, r := range s.Roles {
+					if r.Name != "Subject guide: coding" {
+						newRoles = append(newRoles, r)
+					}
+				}
+				s.Roles = newRoles
+				return baseDef, s
+			},
+			wantObject: "roles[guide-coding]",
+		},
+	}
+}
+
+// TestPlan_Positive_OwnModeDeclaredObjects: an entry or a role the definition
+// declares is planned in own mode, not refused (ADR-0034).
+func TestPlan_Positive_OwnModeDeclaredObjects(t *testing.T) {
+	baseDef := loadDef(t)
+	for _, tc := range ownModeDeclaredCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			def, s := tc.setup(t, baseDef)
+			res, err := Plan(def, s)
+			if err != nil {
+				t.Fatalf("Plan failed: %v", err)
+			}
+			if res.Raised {
+				t.Fatalf("Raised = true, want own mode")
+			}
+			if !slices.ContainsFunc(res.Changes, func(c Change) bool { return c.Object == tc.wantObject }) {
+				t.Errorf("changes %+v hold no change of %q", res.Changes, tc.wantObject)
+			}
+			for _, ref := range res.Refused {
+				if ref.Object == tc.wantObject {
+					t.Errorf("%q refused: %+v", tc.wantObject, ref)
+				}
+			}
 		})
 	}
 }

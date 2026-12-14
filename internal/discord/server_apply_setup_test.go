@@ -85,10 +85,21 @@ func (fx setupFixture) apply(t *testing.T, day string, in ApplyInput) (string, e
 	return out.String(), err
 }
 
+// ownChangeActions are the actions a plan with the bot's own rights may hold
+// on a first set-up: the server settings (ADR-0015), and the roles and entries
+// the definition declares (ADR-0034). The invite waits for its channel.
+var ownChangeActions = append(slices.Clone(settingsActions), serverplan.ActionCreateRole, serverplan.ActionSetAccess)
+
 // ownPlanRights is the first step of a first set-up: the plan made with the
-// bot's own rights changes no role and no channel, and names the rights the
-// set-up needs. The server settings are the bot's own changes (ADR-0015).
+// bot's own rights creates no channel and no category, changes no rights,
+// display or order of a role, and names the rights the set-up needs.
 func (fx setupFixture) ownPlanRights(t *testing.T) (rights []string, refused []serverplan.Refusal) {
+	t.Helper()
+	own := fx.ownPlan(t)
+	return own.Rights(), own.Refused
+}
+
+func (fx setupFixture) ownPlan(t *testing.T) serverplan.Result {
 	t.Helper()
 	own, _ := fx.plan(t, setupDay)
 	if own.Raised || len(own.Refused) == 0 {
@@ -96,16 +107,15 @@ func (fx setupFixture) ownPlanRights(t *testing.T) (rights []string, refused []s
 			own.Raised, len(own.Refused))
 	}
 	for _, c := range own.Changes {
-		if !slices.Contains(settingsActions, c.Action) {
-			t.Errorf("plan with the bot's own rights holds %s %s, want settings changes only", c.Action, c.Object)
+		if !slices.Contains(ownChangeActions, c.Action) {
+			t.Errorf("plan with the bot's own rights holds %s %s, want own changes only", c.Action, c.Object)
 		}
 	}
 	assertOwnRefusals(t, own.Refused)
-	rights = own.Rights()
-	if len(rights) == 0 || slices.Contains(rights, "ADMINISTRATOR") {
+	if rights := own.Rights(); len(rights) == 0 || slices.Contains(rights, "ADMINISTRATOR") {
 		t.Fatalf("rights needed = %v, want a list without ADMINISTRATOR", rights)
 	}
-	return rights, own.Refused
+	return own
 }
 
 func assertOwnRefusals(t *testing.T, refused []serverplan.Refusal) {
@@ -194,18 +204,23 @@ func (f *fakePlatform) dragInClient(t *testing.T, arrange func(shown []fakeRole)
 }
 
 // assertRefusalsBecameChanges holds the second plan of a first set-up to the
-// first: everything refused before is a change now, and nothing else is. The
-// roles the run creates stand in the definition's order by themselves, so the
-// plan holds no order step.
-func assertRefusalsBecameChanges(t *testing.T, refused []serverplan.Refusal, changes []serverplan.Change) {
+// first: everything refused before is a change now, every change of the first
+// plan is one still, and nothing else is a change. The roles the run creates
+// stand in the definition's order by themselves, so the plan holds no order
+// step.
+func assertRefusalsBecameChanges(t *testing.T, own serverplan.Result, changes []serverplan.Change) {
 	t.Helper()
 	planned := make(map[string]bool, len(changes))
 	for _, c := range changes {
-		// The settings are changes of the first plan already, not refusals.
-		if !slices.Contains(settingsActions, c.Action) {
-			planned[c.Action+" "+c.Object] = true
-		}
+		planned[c.Action+" "+c.Object] = true
 	}
+	for _, c := range own.Changes {
+		if !planned[c.Action+" "+c.Object] {
+			t.Errorf("%s %s was a change in the first plan and is none in the second", c.Action, c.Object)
+		}
+		delete(planned, c.Action+" "+c.Object)
+	}
+	refused := own.Refused
 	for _, r := range refused {
 		if !planned[r.Action+" "+r.Object] {
 			t.Errorf("%s %s was refused in the first plan and is no change in the second", r.Action, r.Object)
@@ -236,14 +251,15 @@ func visibleChannels(def *serverdef.Definition) int {
 
 func TestApplyServer_Positive_FirstSetUpWithTheRightsThePlanNames(t *testing.T) {
 	fx := newSetupFixture(t)
-	rights, refused := fx.ownPlanRights(t)
+	own := fx.ownPlan(t)
+	rights := own.Rights()
 
 	fx.setBotRights(t, rights)
 	raised, in := fx.plan(t, setupDay)
 	if !raised.Raised || len(raised.Refused) != 0 {
 		t.Fatalf("plan with the named rights: raised %t, refused %+v; want raised and no refusal", raised.Raised, raised.Refused)
 	}
-	assertRefusalsBecameChanges(t, refused, raised.Changes)
+	assertRefusalsBecameChanges(t, own, raised.Changes)
 	if got := raised.Rights(); !slices.Equal(got, rights) {
 		t.Errorf("rights needed with the raised role = %v, want the list of the first plan %v", got, rights)
 	}

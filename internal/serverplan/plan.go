@@ -443,17 +443,14 @@ func (ctx *planContext) isAllowedInOwnMode(c candidate) bool {
 	if isSettingsAction(c.action) {
 		return true
 	}
-	if c.action != ActionSetAccess {
-		return false
-	}
-	ch := ctx.defChannel(c.channelID)
-	if ch == nil || ch.Area == "" {
-		return false
-	}
-	for i := range ctx.def.Areas {
-		if ctx.def.Areas[i].ID == ch.Area {
-			return ctx.def.Areas[i].Role == c.roleID
-		}
+	// A role or an entry the definition declares (ADR-0034); rights, display
+	// and order of a role, and channels and categories, stay raised changes.
+	switch c.action {
+	case ActionCreateRole:
+		return c.roleID != "" && ctx.defRole(c.roleID) != nil
+	case ActionSetAccess:
+		return c.channelID != "" && c.roleID != "" &&
+			findDefChannelAccess(ctx.def, c.channelID, c.roleID) != nil
 	}
 	return false
 }

@@ -42,4 +42,5 @@ record that supersedes it.
 | [0031](0031-a-person-sets-the-bot-entry-on-rules.md) | 2026-11-21 | A person sets the bot entry on rules | Accepted |
 | [0032](0032-every-product-in-release-news.md) | 2026-11-23 | Every product in release news | Accepted |
 | [0033](0033-reload-the-advisory-token.md) | 2026-11-25 | Reload the GitHub advisory token before each read | Accepted |
+| [0034](0034-own-mode-makes-declared-roles-and-entries.md) | 2026-12-14 | Own mode makes declared roles and entries | Accepted |
 <!-- markdownlint-enable MD013 -->
