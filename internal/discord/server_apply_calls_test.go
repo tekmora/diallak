@@ -185,10 +185,7 @@ func TestServerApplyCalls_Positive_FullRunDisplayAndEntryChange(t *testing.T) {
 		botRoleID uint64 = 3001
 	)
 	fakeToken := makeFakeToken(botUserID)
-	def, err := server.Definition()
-	if err != nil {
-		t.Fatalf("server.Definition: %v", err)
-	}
+	def := unrecordedDefinition(t)
 	defDigest := server.DefinitionDigest()
 
 	fake := setupFreshServerFake(t, guildID, botUserID, botRoleID, true)

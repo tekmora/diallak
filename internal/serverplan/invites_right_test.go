@@ -76,7 +76,7 @@ func TestCheckInviteRight_Boundary_SetAccessLiftsEveryoneViewDeny(t *testing.T) 
 }
 
 func TestCheckInviteRight_Positive_PlannedGrantBeforeInvite(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.InvitesRead = true
 	s.Invites = nil
@@ -101,7 +101,7 @@ func TestCheckInviteRight_Positive_PlannedGrantBeforeInvite(t *testing.T) {
 }
 
 func TestCheckInviteRight_Positive_ObservedGrant(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.InvitesRead = true
 	s.Invites = nil
@@ -118,7 +118,7 @@ func TestCheckInviteRight_Positive_ObservedGrant(t *testing.T) {
 }
 
 func TestCheckInviteRight_Negative_NoGrantPlan(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.InvitesRead = true
 	s.Invites = nil
@@ -411,7 +411,7 @@ func TestCheckInviteRight_Positive_AdministratorChannelCreated(t *testing.T) {
 }
 
 func TestPlanInvites_Negative_ChannelCreateRefused(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.Channels = slices.DeleteFunc(s.Channels, func(ch Channel) bool { return ch.Name == defChannelName(def, "rules") })
 	s.InvitesRead = true

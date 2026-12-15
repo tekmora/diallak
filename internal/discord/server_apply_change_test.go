@@ -29,6 +29,18 @@ func mustDefinition(t *testing.T) *serverdef.Definition {
 	return def
 }
 
+// unrecordedDefinition is the embedded definition with every recorded invite
+// code cleared: a server before its first live apply, where the plan creates the
+// hub invite. server/definition.json records the hub code since that apply.
+func unrecordedDefinition(t *testing.T) *serverdef.Definition {
+	t.Helper()
+	def := mustDefinition(t)
+	for i := range def.Invites {
+		def.Invites[i].Code = ""
+	}
+	return def
+}
+
 // orderAuditReason is the audit reason as the library puts it in the header.
 func orderAuditReason() string {
 	return auditReasonOf(orderDigest)

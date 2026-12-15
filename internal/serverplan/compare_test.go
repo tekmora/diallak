@@ -23,6 +23,18 @@ func loadDef(t *testing.T) *serverdef.Definition {
 	return def
 }
 
+// loadUnrecordedDef loads the repository definition with every recorded invite
+// code cleared: the state before the first live apply, which the tests of the
+// create path need now that server/definition.json records the hub code.
+func loadUnrecordedDef(t *testing.T) *serverdef.Definition {
+	t.Helper()
+	def := loadDef(t)
+	for i := range def.Invites {
+		def.Invites[i].Code = ""
+	}
+	return def
+}
+
 // boolVal returns the dereferenced boolean pointer value or false if nil.
 func boolVal(p *bool) bool {
 	if p == nil {

@@ -89,7 +89,7 @@ func TestInviteCompare_Negative_Missing(t *testing.T) {
 }
 
 func TestInviteComparisonCases_Positive_Match(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	diffs := compareInvites(def, &Snapshot{InvitesRead: true, Invites: []Invite{{Code: "abc", Channel: "rules", ByBot: true}}})
 	if len(diffs) != 0 {
 		t.Fatalf("unexpected differences: %+v", diffs)
@@ -131,7 +131,7 @@ func TestInviteComparisonCases_Negative_Differences(t *testing.T) {
 }
 
 func TestCompareInvites_Negative_UnlistedChannel(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	diffs := compareInvites(def, &Snapshot{InvitesRead: true, Invites: []Invite{{Code: "abc", Channel: "rules", ChannelUnlisted: true, ByBot: true}}})
 	if len(diffs) != 2 || diffs[0].Kind != KindInviteCreate || diffs[1].Kind != KindInviteExtra {
 		t.Fatalf("differences: %+v", diffs)
@@ -148,7 +148,7 @@ func TestCompareInvites_Negative_RecordedUnlistedChannel(t *testing.T) {
 }
 
 func TestInvitePlan_Positive_Create(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.InvitesRead = true
 	s.Invites = nil
@@ -185,7 +185,7 @@ func TestInvitePlan_Negative_RecordedReplacement(t *testing.T) {
 }
 
 func TestInvitePlan_Positive_NewChannelAndEmptyRead(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := raisedFirstSetupSnapshot()
 	s.Invites = nil
 	result, err := Plan(def, s)
@@ -267,7 +267,7 @@ func TestPlanInvites_Negative_UnreadRecordedCode(t *testing.T) {
 }
 
 func TestPlanInvites_Positive_UnreadCandidate(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	s := snapshotOf(t, def)
 	s.InvitesRead = false
 	s.Invites = nil
@@ -284,7 +284,7 @@ func TestPlanInvites_Positive_UnreadCandidate(t *testing.T) {
 }
 
 func TestCompareInvites_Negative_OneToOne(t *testing.T) {
-	def := loadDef(t)
+	def := loadUnrecordedDef(t)
 	first := def.Invites[0]
 	second := first
 	second.ID = "second"
@@ -335,5 +335,48 @@ func TestCompareInvites_Boundary_NoEntriesNotRead(t *testing.T) {
 	def.Invites = nil
 	if diffs := compareInvites(def, &Snapshot{}); diffs != nil {
 		t.Fatalf("differences: %+v", diffs)
+	}
+}
+
+func TestInvitePlan_Positive_RecordedCodeMatchesLiveInvite(t *testing.T) {
+	def := loadDef(t)
+	code := def.Invites[0].Code
+	if code == "" {
+		t.Fatal("server/definition.json records no hub invite code")
+	}
+	s := snapshotOf(t, def)
+	s.InvitesRead = true
+	s.Invites = []Invite{{Code: code, Channel: "rules", ByBot: true}}
+	if diffs := compareInvites(def, s); len(diffs) != 0 {
+		t.Fatalf("recorded invite on the server: unexpected differences %+v", diffs)
+	}
+	res, err := Plan(def, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range res.Changes {
+		if c.Action == ActionCreateInvite {
+			t.Fatalf("recorded invite present, plan still creates one: %+v", c)
+		}
+	}
+}
+
+func TestInvitePlan_Negative_RecordedCodeGoneIsMissingNotRecreated(t *testing.T) {
+	def := loadDef(t)
+	s := snapshotOf(t, def)
+	s.InvitesRead = true
+	s.Invites = nil
+	diffs := compareInvites(def, s)
+	if len(diffs) != 1 || diffs[0].Kind != KindInviteMissing || diffs[0].Object != "invites[hub]" {
+		t.Fatalf("recorded invite gone: differences %+v, want one invite-missing", diffs)
+	}
+	res, err := Plan(def, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range res.Changes {
+		if c.Action == ActionCreateInvite {
+			t.Fatalf("recorded invite gone, plan creates a new one: %+v", c)
+		}
 	}
 }
