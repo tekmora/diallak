@@ -341,13 +341,22 @@ Discord's permissions reference does not say whether a write that clears such
 a bit takes effect. The compare after the apply shows it: a bit that is still
 set is reported again as `unknown-permission-bits`.
 
-With its four rights the bot may plan two kinds of change only: the entry of
-an area's role on that area's channel, which is how an area opens and closes,
-and the server settings, the verification level and the filter rules, which
-it changes with the `MANAGE_GUILD` it holds for good
-([ADR-0015](adr/0015-moderator-without-rights-and-server-settings-as-data.md)).
-Everything else waits for a run in which the operator has raised the bot's
-role.
+With its four rights the bot plans these changes in own mode
+([ADR-0034](adr/0034-own-mode-makes-declared-roles-and-entries.md)):
+
+- a role the definition declares, created below every role on the server;
+- a permission entry the definition declares on that channel, which includes
+  the entry of an area's role on that area's channel, how an area opens and
+  closes;
+- the server settings, the verification level and the filter rules, which it
+  changes with the `MANAGE_GUILD` it holds for good
+  ([ADR-0015](adr/0015-moderator-without-rights-and-server-settings-as-data.md));
+- an invite.
+
+The other checks still apply to these: a role that grants `ADMINISTRATOR` is
+`made-by-hand`, and a right the bot does not hold is `lacks-right`. The rights,
+display and order of a role, and every category and channel, wait for a run in
+which the operator has raised the bot's role.
 
 ## How a plan is applied
 
