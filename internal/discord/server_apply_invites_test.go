@@ -12,7 +12,7 @@ import (
 )
 
 func TestApplyCreateInvite_Positive_BodyAndOutput(t *testing.T) {
-	def := mustDefinition(t)
+	def := unrecordedDefinition(t)
 	fx := newChangeFixture(t, def)
 	srv := fx.fake.server()
 	defer srv.Close()

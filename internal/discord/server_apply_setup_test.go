@@ -35,7 +35,7 @@ func newSetupFixture(t *testing.T) setupFixture {
 	fake.roles[0].permissions = "0"
 	srv := fake.server()
 	t.Cleanup(srv.Close)
-	return setupFixture{fake: fake, url: srv.URL, def: mustDefinition(t)}
+	return setupFixture{fake: fake, url: srv.URL, def: unrecordedDefinition(t)}
 }
 
 func (fx setupFixture) options(t *testing.T, day string) clientOptions {
