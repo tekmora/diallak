@@ -403,10 +403,7 @@ func TestReadServer_Positive_FixtureMatchesDefinition(t *testing.T) {
 		t.Fatalf("readServerWithOptions: %v", err)
 	}
 
-	def, err := server.Definition()
-	if err != nil {
-		t.Fatalf("server.Definition: %v", err)
-	}
+	def := unrecordedDefinition(t)
 
 	diffs, err := serverplan.Compare(def, snap)
 	if err != nil {
