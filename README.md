@@ -24,6 +24,8 @@ generated agent context against `AGENTS.md`.
 
 Community bot for the Lusoris Discord hub.
 
+**Community:** [Discord](https://discord.gg/xrNmh56vb7)
+
 > **Status: built, not live.** The functions of version 1.0 except the
 > supporter roles are built and have been tested against a fake Discord only;
 > the live test and the switch from the bot that runs today are still to come.
