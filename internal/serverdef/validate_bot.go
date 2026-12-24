@@ -11,6 +11,7 @@ func (v *validator) checkBotRights() {
 	v.checkBotChannelCeilings(botRole)
 	v.checkBotStaffChannels(botRole)
 	v.checkBotTicketChannels(botRole)
+	v.checkBotArchiveChannels(botRole)
 	v.checkInviteBotRights(botRole)
 }
 
@@ -91,6 +92,20 @@ func (v *validator) checkBotStaffChannels(botRole *Role) {
 		}
 		if _, ok := eff["SEND_MESSAGES"]; !ok {
 			v.add(CodeBotRights, p, "bot in staff channel lacks SEND_MESSAGES")
+		}
+	}
+}
+
+// checkBotArchiveChannels refuses an archived channel in which the bot may delete messages: a
+// moderator could remove its history through the bot's Remove message command.
+func (v *validator) checkBotArchiveChannels(botRole *Role) {
+	for _, ch := range v.def.Channels {
+		if ch.Category != archiveCategoryID {
+			continue
+		}
+		if _, ok := Effective(v.def, botRole.ID, ch.ID)["MANAGE_MESSAGES"]; ok {
+			p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
+			v.add(CodeBotRights, p, "bot in archived channel holds MANAGE_MESSAGES")
 		}
 	}
 }

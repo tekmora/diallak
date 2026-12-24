@@ -316,6 +316,10 @@ func TestBotRights_Negative_EntryBeyondViewUnderArchive(t *testing.T) {
 			acc.Allow = append(acc.Allow, "READ_MESSAGE_HISTORY")
 			acc.Deny = without(acc.Deny, "READ_MESSAGE_HISTORY")
 		}, CodeBotRights, "channels[general].access[bot]", "READ_MESSAGE_HISTORY beyond"},
+		{"the server-wide right to delete messages", func(t *testing.T, def *Definition) {
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Deny = without(acc.Deny, "MANAGE_MESSAGES")
+		}, CodeBotRights, "channels[general].access[bot]", "holds MANAGE_MESSAGES"},
 		{"the view entry on a text channel outside Archive", outside("community"),
 			CodeBotRights, "channels[general].access[bot]", "VIEW_CHANNEL beyond"},
 		{"the view entry on a text channel without a category", outside(""),
@@ -358,10 +362,10 @@ func TestEffective_Boundary_ArchivedGeneral(t *testing.T) {
 		"moderator": {
 			"ATTACH_FILES", "EMBED_LINKS", "READ_MESSAGE_HISTORY", "SPEAK", "USE_APPLICATION_COMMANDS", "VIEW_CHANNEL",
 		},
-		// The four rights of the bot's role are server-wide.
+		// The rights of the bot's role are server-wide; its entry takes MANAGE_MESSAGES away here.
 		"bot": append([]string{
 			"ATTACH_FILES", "EMBED_LINKS", "SPEAK", "USE_APPLICATION_COMMANDS", "VIEW_CHANNEL",
-		}, roleOf(t, def, "bot").Permissions...),
+		}, without(slices.Clone(roleOf(t, def, "bot").Permissions), "MANAGE_MESSAGES")...),
 	}
 	for role, rights := range want {
 		got := slices.Sorted(maps.Keys(Effective(def, role, "general")))

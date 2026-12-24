@@ -404,6 +404,8 @@ func verifyRaisedFirstSetupRights(t *testing.T, rights []string) {
 		"CREATE_PUBLIC_THREADS",
 		"MANAGE_CHANNELS",
 		"MANAGE_GUILD",
+		// The bot's entry on the archived channel denies it, and an entry needs the rights it names.
+		"MANAGE_MESSAGES",
 		"MANAGE_ROLES",
 		"READ_MESSAGE_HISTORY",
 		"SEND_MESSAGES",

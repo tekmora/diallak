@@ -647,7 +647,7 @@
         {
           "role": "bot",
           "allow": ["VIEW_CHANNEL"],
-          "deny": ["READ_MESSAGE_HISTORY", "SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "ADD_REACTIONS"]
+          "deny": ["READ_MESSAGE_HISTORY", "SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "ADD_REACTIONS", "MANAGE_MESSAGES"]
         },
         {"role": "everyone", "allow": [], "deny": ["VIEW_CHANNEL"]},
         {

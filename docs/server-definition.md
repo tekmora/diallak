@@ -157,7 +157,7 @@ Each finding has a code, a path into the file and a message.
 | `moderator-visibility` | A channel that a moderator cannot see |
 | `voice-closed` | A voice channel that members can join between events or use without push-to-talk |
 | `operator-only`, `moderation-only` | Administration rights outside the operator role; moderation rights outside the operator role; any right on the Moderator role itself. The bot's role passes for its four rights only |
-| `bot-rights` | A bot role that lacks one of its four rights or holds another; an entry of the bot's role that allows more than its kind of channel needs, or anything but the view in a channel under Archive; a moderators' channel the bot cannot write in; a ticket channel the bot can see |
+| `bot-rights` | A bot role that lacks one of its four rights or holds another; an entry of the bot's role that allows more than its kind of channel needs, or anything but the view in a channel under Archive; a moderators' channel the bot cannot write in; a ticket channel the bot can see; a channel under Archive in which the bot may delete messages |
 | `role-order` | A role missing from the order or listed twice; a managed role in the order; a role the operator assigns that does not stand above the bot's role; a role the bot assigns, by itself or from a member's choice, that does not stand below it |
 | `nothing-attaches` | A permission on a recognition, interest, language, notification or managed role; a channel entry that allows something to a recognition or notification role |
 | `role-grant` | A role assigned by the wrong party, such as a member's choice handing out the moderator role, or a managed role not assigned by the platform or an integration; an interest, language or notification role that is not the option of exactly one question; an option that gives a role of another kind; a notification role that does not state `mentionable: true`; `mentionable` on a managed role; `shown_apart` or `mentionable` on the bot's role or on the role every member holds |
@@ -227,9 +227,11 @@ denied the ticket channel. On `rules` its entry allows only
 `general` under Archive is retired and kept for its history
 ([channel plan](channel-plan.md#archive)): members do not see it, and
 moderators read it and do not write in it. The bot's entry there allows the
-view alone, so that the read returns the channel. In a channel under Archive
-the validator accepts nothing else in the bot's entry, whatever the kind of the
-channel (`botChannelCeiling` in
+view alone, so that the read returns the channel, and denies
+`MANAGE_MESSAGES`, so that `Remove message` deletes nothing there. In a
+channel under Archive the validator lets the bot's entry allow nothing but the
+view, whatever the kind of the channel, and refuses a bot that may delete
+messages there (`botChannelCeiling` and `checkBotArchiveChannels` in
 [`validate_bot.go`](../internal/serverdef/validate_bot.go)).
 
 ## Thresholds
