@@ -11,6 +11,7 @@ func (v *validator) checkBotRights() {
 	v.checkBotChannelCeilings(botRole)
 	v.checkBotStaffChannels(botRole)
 	v.checkBotTicketChannels(botRole)
+	v.checkBotArchiveChannels(botRole)
 	v.checkInviteBotRights(botRole)
 }
 
@@ -35,7 +36,7 @@ func (v *validator) checkBotChannelCeilings(botRole *Role) {
 			continue
 		}
 		allowed := botChannelCeiling(ch)
-		if v.invitesChannel(ch.ID) {
+		if v.invitesChannel(ch.ID) && ch.Category != archiveCategoryID {
 			allowed["CREATE_INSTANT_INVITE"] = struct{}{}
 		}
 		p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
@@ -47,10 +48,18 @@ func (v *validator) checkBotChannelCeilings(botRole *Role) {
 	}
 }
 
+// archiveCategoryID is the category of the retired channels (docs/channel-plan.md).
+const archiveCategoryID = "archive"
+
 // botChannelCeiling returns what an entry of the bot's role may allow in ch: what the functions
-// of ch's kind need.
+// of ch's kind need. A channel under the archive category takes the view entry alone, whatever its
+// kind: the read has to return it, and no function works there.
 func botChannelCeiling(ch Channel) map[string]struct{} {
 	allowed := make(map[string]struct{}, 4)
+	if ch.Category == archiveCategoryID {
+		allowed["VIEW_CHANNEL"] = struct{}{}
+		return allowed
+	}
 	if ch.FirstAnswer {
 		allowed["VIEW_CHANNEL"] = struct{}{}
 		allowed["READ_MESSAGE_HISTORY"] = struct{}{}
@@ -83,6 +92,29 @@ func (v *validator) checkBotStaffChannels(botRole *Role) {
 		}
 		if _, ok := eff["SEND_MESSAGES"]; !ok {
 			v.add(CodeBotRights, p, "bot in staff channel lacks SEND_MESSAGES")
+		}
+	}
+}
+
+// checkBotArchiveChannels asks an archived channel for an entry of the bot's role that allows the
+// view, so that the read returns the channel, and denies MANAGE_MESSAGES: otherwise a moderator could
+// remove its history through the bot's Remove message command. It reads the entry and not the
+// effective rights, because those are empty for a role that cannot see the channel.
+func (v *validator) checkBotArchiveChannels(botRole *Role) {
+	for _, ch := range v.def.Channels {
+		if ch.Category != archiveCategoryID {
+			continue
+		}
+		var entry Access
+		if acc := findAccess(ch.Access, botRole.ID); acc != nil {
+			entry = *acc
+		}
+		p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
+		if !inSet("VIEW_CHANNEL", entry.Allow) {
+			v.add(CodeBotRights, p, "bot entry in archived channel does not allow VIEW_CHANNEL")
+		}
+		if !inSet("MANAGE_MESSAGES", entry.Deny) {
+			v.add(CodeBotRights, p, "bot entry in archived channel does not deny MANAGE_MESSAGES")
 		}
 	}
 }

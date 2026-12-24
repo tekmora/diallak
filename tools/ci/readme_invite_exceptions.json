@@ -1,0 +1,12 @@
+{
+  "exceptions": [
+    {
+      "repository": "plurano/tornus",
+      "path": "README.md",
+      "reason": "The invite line follows once the open pull request that rewrites this README has merged.",
+      "category": "C",
+      "added": "2026-12-24",
+      "expires": "2027-01-03"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 package serverdef
 
 import (
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -289,4 +291,95 @@ func TestValidate_Negative_AreaChannelBotCannotSee(t *testing.T) {
 		{"bot entry removed from room-de", removeBot("room-de"),
 			CodeAreaChannel, "channels[room-de].access[bot]", "bot"},
 	})
+}
+
+func TestBotRights_Positive_ViewEntryUnderArchive(t *testing.T) {
+	def := valid(t)
+	acc := accessOf(channelOf(t, def, "general"), "bot")
+	if !slices.Equal(acc.Allow, []string{"VIEW_CHANNEL"}) {
+		t.Fatalf("bot entry on general allows %v, want the view entry alone", acc.Allow)
+	}
+	if findings := Validate(def); hasFinding(findings, CodeBotRights, "channels[general].access[bot]", "beyond") {
+		t.Errorf("the view entry is refused under Archive: %+v", findings)
+	}
+}
+
+func TestBotRights_Negative_EntryBeyondViewUnderArchive(t *testing.T) {
+	outside := func(category string) func(t *testing.T, def *Definition) {
+		return func(t *testing.T, def *Definition) {
+			channelOf(t, def, "general").Category = category
+		}
+	}
+	runPlanted(t, []plantedCase{
+		{"history as a second right", func(t *testing.T, def *Definition) {
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Allow = append(acc.Allow, "READ_MESSAGE_HISTORY")
+			acc.Deny = without(acc.Deny, "READ_MESSAGE_HISTORY")
+		}, CodeBotRights, "channels[general].access[bot]", "READ_MESSAGE_HISTORY beyond"},
+		{"the server-wide right to delete messages", func(t *testing.T, def *Definition) {
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Deny = without(acc.Deny, "MANAGE_MESSAGES")
+		}, CodeBotRights, "channels[general].access[bot]", "does not deny MANAGE_MESSAGES"},
+		{"no entry of the bot, so nothing denies the deletion", func(t *testing.T, def *Definition) {
+			ch := channelOf(t, def, "general")
+			ch.Access = slices.DeleteFunc(ch.Access, func(a Access) bool { return a.Role == "bot" })
+		}, CodeBotRights, "channels[general].access[bot]", "does not deny MANAGE_MESSAGES"},
+		{"an entry that hides the channel from the bot", func(t *testing.T, def *Definition) {
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Allow, acc.Deny = nil, append(acc.Deny, "VIEW_CHANNEL")
+		}, CodeBotRights, "channels[general].access[bot]", "does not allow VIEW_CHANNEL"},
+		{"the view entry on a text channel outside Archive", outside("community"),
+			CodeBotRights, "channels[general].access[bot]", "VIEW_CHANNEL beyond"},
+		{"the view entry on a text channel without a category", outside(""),
+			CodeBotRights, "channels[general].access[bot]", "VIEW_CHANNEL beyond"},
+	})
+}
+
+func TestBotRights_Boundary_ArchiveWinsOverTheChannelKind(t *testing.T) {
+	allows := func(right string, kind func(ch *Channel)) func(t *testing.T, def *Definition) {
+		return func(t *testing.T, def *Definition) {
+			ch := channelOf(t, def, "general")
+			kind(ch)
+			acc := accessOf(ch, "bot")
+			acc.Allow = append(acc.Allow, right)
+			acc.Deny = without(acc.Deny, right)
+		}
+	}
+	const path = "channels[general].access[bot]"
+	runPlanted(t, []plantedCase{
+		{"first answer", allows("SEND_MESSAGES_IN_THREADS", func(ch *Channel) { ch.FirstAnswer = true }),
+			CodeBotRights, path, "SEND_MESSAGES_IN_THREADS beyond"},
+		{"staff", allows("SEND_MESSAGES", func(ch *Channel) { ch.Staff = true }),
+			CodeBotRights, path, "SEND_MESSAGES beyond"},
+		{"announcement", allows("SEND_MESSAGES", func(ch *Channel) { ch.Type = "announcement" }),
+			CodeBotRights, path, "SEND_MESSAGES beyond"},
+		{"invited channel", func(t *testing.T, def *Definition) {
+			def.Invites[0].Channel = "general"
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Allow = append(acc.Allow, "CREATE_INSTANT_INVITE")
+		}, CodeBotRights, path, "CREATE_INSTANT_INVITE beyond"},
+	})
+}
+
+func TestEffective_Boundary_ArchivedGeneral(t *testing.T) {
+	def := valid(t)
+	want := map[string][]string{
+		"everyone": {},
+		// Without SEND_MESSAGES, Discord ignores ATTACH_FILES and EMBED_LINKS, so no entry denies them:
+		// https://docs.discord.com/developers/topics/permissions#implicit-permissions
+		"moderator": {
+			"ATTACH_FILES", "EMBED_LINKS", "READ_MESSAGE_HISTORY", "SPEAK", "USE_APPLICATION_COMMANDS", "VIEW_CHANNEL",
+		},
+		// The rights of the bot's role are server-wide; its entry takes MANAGE_MESSAGES away here.
+		"bot": append([]string{
+			"ATTACH_FILES", "EMBED_LINKS", "SPEAK", "USE_APPLICATION_COMMANDS", "VIEW_CHANNEL",
+		}, without(slices.Clone(roleOf(t, def, "bot").Permissions), "MANAGE_MESSAGES")...),
+	}
+	for role, rights := range want {
+		got := slices.Sorted(maps.Keys(Effective(def, role, "general")))
+		slices.Sort(rights)
+		if !slices.Equal(got, rights) {
+			t.Errorf("effective rights of %s in general = %v, want %v", role, got, rights)
+		}
+	}
 }
