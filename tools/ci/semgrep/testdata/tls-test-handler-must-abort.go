@@ -47,6 +47,22 @@ func commentedOutAbort(release chan struct{}) *httptest.Server {
 	}))
 }
 
+func waitsOnFieldRequest(s struct{ req *http.Request }) *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
+		// ruleid: tls-test-handler-must-abort
+		<-s.req.Context().Done()
+	}))
+}
+
+func waitOnlyInText() *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		// ok: tls-test-handler-must-abort
+		// <-r.Context().Done()
+		// ok: tls-test-handler-must-abort
+		_, _ = w.Write([]byte("<-r.Context().Done()"))
+	}))
+}
+
 func plainServerReturns() *httptest.Server {
 	return httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		// ok: tls-test-handler-must-abort
