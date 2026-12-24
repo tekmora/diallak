@@ -54,6 +54,35 @@ func waitsOnFieldRequest(s struct{ req *http.Request }) *httptest.Server {
 	}))
 }
 
+func waitsOnIndexedRequest(reqs []*http.Request) *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		// ruleid: tls-test-handler-must-abort
+		<-reqs[0].Context().Done()
+	}))
+}
+
+func waitsOnReturnedRequest(get func() *http.Request) *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		// ruleid: tls-test-handler-must-abort
+		<-get().Context().Done()
+	}))
+}
+
+func waitsInParentheses() *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		// ruleid: tls-test-handler-must-abort
+		<-(r.Context().Done())
+	}))
+}
+
+func abortsAfterParentheses() *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		// ok: tls-test-handler-must-abort
+		<-(r.Context().Done())
+		panic(http.ErrAbortHandler)
+	}))
+}
+
 func waitOnlyInText() *httptest.Server {
 	return httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		// ok: tls-test-handler-must-abort

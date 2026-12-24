@@ -255,10 +255,13 @@ rules:
   # anything sends an empty 200. Over TLS the client reads until its socket is
   # closed, so that answer can win over the deadline and the test fails now and
   # then. Plain HTTP servers are exempt: there the server learns of the end only
-  # after the client's socket is closed. Only // comments may stand between the
-  # wait and the panic. Not decided: a handler declared outside the call; the
-  # request context, or its Done channel, saved in a variable first;
-  # NewUnstartedServer + StartTLS; NewTestServer.
+  # after the client's socket is closed. Between the wait and the panic only //
+  # comments, closing parentheses and the colon of a select case may stand.
+  # Decided only for a receive of X.Context().Done(), in parentheses or not,
+  # with .Context().Done() on one line, in a handler written inside the
+  # NewTLSServer call. Other shapes can go unreported, for example a context or
+  # Done channel that is saved, derived or handed to a helper, a handler
+  # declared elsewhere, NewUnstartedServer + StartTLS, or NewTestServer.
   - id: tls-test-handler-must-abort
     languages: [go]
     severity: ERROR
@@ -271,4 +274,4 @@ rules:
       # The code pattern keeps comments and strings out; the regex, which sees
       # raw text, decides what follows the wait.
       - pattern: <-$REQ.Context().Done()
-      - pattern-regex: '<-[\w.]+\.Context\(\)\.Done\(\)(?!:?\s*(?://[^\n]*\n\s*)*panic\(http\.ErrAbortHandler\))'
+      - pattern-regex: '\.Context\(\)\.Done\(\)(?!\)*:?\s*(?://[^\n]*\n\s*)*panic\(http\.ErrAbortHandler\))'
