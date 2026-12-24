@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -32,6 +33,8 @@ type closingGateway struct {
 	wsURL       string
 	connections atomic.Int32
 	closeCode   chan int
+	// closeText is the reason sent with the close.
+	closeText string
 	// second serves every connection after the first one.
 	second func(conn *websocket.Conn, send func([]byte) error)
 }
@@ -75,7 +78,7 @@ func (g *closingGateway) first(t *testing.T, conn *websocket.Conn, send func([]b
 	go handleClientFrames(conn, send, clientDone)
 	select {
 	case code := <-g.closeCode:
-		msg := websocket.FormatCloseMessage(code, "closed by the test")
+		msg := websocket.FormatCloseMessage(code, g.closeText)
 		if err := conn.WriteControl(websocket.CloseMessage, msg, time.Now().Add(time.Second)); err != nil {
 			t.Errorf("write close %d: %v", code, err)
 		}
@@ -87,7 +90,7 @@ func (g *closingGateway) first(t *testing.T, conn *websocket.Conn, send func([]b
 
 func startClosingGateway(t *testing.T, second func(*websocket.Conn, func([]byte) error)) *closingGateway {
 	t.Helper()
-	g := &closingGateway{closeCode: make(chan int, 1), second: second}
+	g := &closingGateway{closeCode: make(chan int, 1), closeText: "closed by the test", second: second}
 	upgrader := websocket.Upgrader{CheckOrigin: func(_ *http.Request) bool { return true }}
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		useZstd := r.URL.Query().Get("compress") == "zstd-stream"
@@ -200,6 +203,20 @@ func TestRun_Negative_TerminalGatewayCloseEndsTheBot(t *testing.T) {
 				t.Errorf("gateway connections = %d, want 1", n)
 			}
 		})
+	}
+}
+
+func TestRun_Negative_TerminalCloseErrorHidesTheToken(t *testing.T) {
+	g := startClosingGateway(t, func(*websocket.Conn, func([]byte) error) {})
+	token := makeFakeToken(testAppID)
+	g.closeText = "bad token " + token
+	b := startBot(t, g)
+
+	g.closeCode <- 4004
+
+	msg := b.endedWith(t).Error()
+	if strings.Contains(msg, token) || !strings.Contains(msg, "bad token [redacted]") {
+		t.Errorf("run error = %q, want the reason without the token", msg)
 	}
 }
 
