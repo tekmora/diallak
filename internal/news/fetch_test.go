@@ -124,6 +124,9 @@ func TestFetch_Negative_HangingServerEndsAtDeadline(t *testing.T) {
 		select {
 		case <-release:
 		case <-r.Context().Done():
+			// Returning here would send an empty 200. The client is still closing the TLS connection
+			// and can read that answer, which then hides the deadline.
+			panic(http.ErrAbortHandler)
 		case <-time.After(2 * time.Second):
 		}
 	}))
