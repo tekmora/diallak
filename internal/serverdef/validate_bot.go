@@ -96,16 +96,25 @@ func (v *validator) checkBotStaffChannels(botRole *Role) {
 	}
 }
 
-// checkBotArchiveChannels refuses an archived channel in which the bot may delete messages: a
-// moderator could remove its history through the bot's Remove message command.
+// checkBotArchiveChannels asks an archived channel for an entry of the bot's role that allows the
+// view, so that the read returns the channel, and denies MANAGE_MESSAGES: otherwise a moderator could
+// remove its history through the bot's Remove message command. It reads the entry and not the
+// effective rights, because those are empty for a role that cannot see the channel.
 func (v *validator) checkBotArchiveChannels(botRole *Role) {
 	for _, ch := range v.def.Channels {
 		if ch.Category != archiveCategoryID {
 			continue
 		}
-		if _, ok := Effective(v.def, botRole.ID, ch.ID)["MANAGE_MESSAGES"]; ok {
-			p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
-			v.add(CodeBotRights, p, "bot in archived channel holds MANAGE_MESSAGES")
+		var entry Access
+		if acc := findAccess(ch.Access, botRole.ID); acc != nil {
+			entry = *acc
+		}
+		p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
+		if !inSet("VIEW_CHANNEL", entry.Allow) {
+			v.add(CodeBotRights, p, "bot entry in archived channel does not allow VIEW_CHANNEL")
+		}
+		if !inSet("MANAGE_MESSAGES", entry.Deny) {
+			v.add(CodeBotRights, p, "bot entry in archived channel does not deny MANAGE_MESSAGES")
 		}
 	}
 }

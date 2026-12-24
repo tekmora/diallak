@@ -319,7 +319,15 @@ func TestBotRights_Negative_EntryBeyondViewUnderArchive(t *testing.T) {
 		{"the server-wide right to delete messages", func(t *testing.T, def *Definition) {
 			acc := accessOf(channelOf(t, def, "general"), "bot")
 			acc.Deny = without(acc.Deny, "MANAGE_MESSAGES")
-		}, CodeBotRights, "channels[general].access[bot]", "holds MANAGE_MESSAGES"},
+		}, CodeBotRights, "channels[general].access[bot]", "does not deny MANAGE_MESSAGES"},
+		{"no entry of the bot, so nothing denies the deletion", func(t *testing.T, def *Definition) {
+			ch := channelOf(t, def, "general")
+			ch.Access = slices.DeleteFunc(ch.Access, func(a Access) bool { return a.Role == "bot" })
+		}, CodeBotRights, "channels[general].access[bot]", "does not deny MANAGE_MESSAGES"},
+		{"an entry that hides the channel from the bot", func(t *testing.T, def *Definition) {
+			acc := accessOf(channelOf(t, def, "general"), "bot")
+			acc.Allow, acc.Deny = nil, append(acc.Deny, "VIEW_CHANNEL")
+		}, CodeBotRights, "channels[general].access[bot]", "does not allow VIEW_CHANNEL"},
 		{"the view entry on a text channel outside Archive", outside("community"),
 			CodeBotRights, "channels[general].access[bot]", "VIEW_CHANNEL beyond"},
 		{"the view entry on a text channel without a category", outside(""),

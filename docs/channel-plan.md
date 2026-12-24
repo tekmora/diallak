@@ -121,8 +121,8 @@ people.
 The new category holds what the hub no longer uses, so that nothing has to be
 deleted to tidy up. The access entry of `general`: `@everyone` may not view;
 moderators may view and read the history, and may not write; the bot's role
-may view only, with no history, writing or deleting, so `Remove message` does
-not work there. A moderator can still add to a reaction that is already on a
+may view only, with no history, writing or deleting, so `Remove message`
+deletes no member's message there. A moderator can still add to a reaction that is already on a
 message, because Discord asks only for the history right there
 ([Add Reactions](https://docs.discord.com/developers/resources/message#create-reaction)).
 The bot's view entry lets the
