@@ -49,8 +49,12 @@ func TestArchiveAccess_Negative_ModeratorWrites(t *testing.T) {
 	const path = "channels[general].access[moderator]"
 	cases := []plantedCase{
 		{"no entry for the moderators", removeEntry("moderator"), CodeArchiveAccess, path, "SEND_MESSAGES"},
-		{"private threads", allowOnGeneral("moderator", "CREATE_PRIVATE_THREADS"),
-			CodeArchiveAccess, path, "CREATE_PRIVATE_THREADS"},
+	}
+	for _, right := range []string{
+		"CREATE_PRIVATE_THREADS", "SEND_POLLS", "SEND_VOICE_MESSAGES", "USE_EXTERNAL_APPS", "PIN_MESSAGES",
+	} {
+		cases = append(cases, plantedCase{right + " allowed", allowOnGeneral("moderator", right),
+			CodeArchiveAccess, path, ": " + right})
 	}
 	for _, right := range []string{
 		"SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "ADD_REACTIONS",

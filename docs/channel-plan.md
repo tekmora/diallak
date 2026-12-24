@@ -227,11 +227,13 @@ The undo steps below name what a person restores and what stays.
    line that is in neither list stops the unit, and so does a compare line that
    none of these steps settles and The read does not list. So does a plan
    that lacks the line for something the compare still shows as open on Archive
-   or `general`. A compare before the first apply that shows nothing open there
-   stops the unit too: it came from an older image. The operator switches the
-   right named in the next paragraph off again, a person settles the line, on
-   the server or by a change of the definition, and the unit starts again with
-   the compare.
+   or `general`. A compare that lists `general` as `channel-extra` came from an
+   image without this definition: the operator puts the right image in place.
+   Any other such line a person settles, on the server or by a change of the
+   definition. After each stop the operator switches **Manage Channels** off
+   again if it is on, and the unit starts again with the compare. Nothing open
+   on Archive and `general` means that the server already matches there; the
+   plan then holds no line for them.
 
    Before this run the operator switches **Manage Channels** on for the bot's
    role: with its four own rights the bot creates no category and moves no
