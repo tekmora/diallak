@@ -564,7 +564,6 @@ func buildClient(
 		bot.WithLogger(libraryLogger(cfg.Logger)),
 		bot.WithGatewayConfigOpts(
 			gateway.WithIntents(gatewayIntents(cfg.Forum != nil, cfg.Supporter != nil)),
-			gateway.WithAutoReconnect(true),
 		),
 		bot.WithRestConfigOpts(
 			rest.WithDefaultAllowedMentions(defaultAllowedMentions()),
