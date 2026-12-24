@@ -221,7 +221,8 @@ func lookupApplication(
 }
 
 // Run starts the Discord gateway connection and dispatches interactions to the handler. It ends
-// when ctx ends, or with a wrapped error when Discord closes the gateway for good.
+// when ctx ends, or with a wrapped error when the gateway is lost for good: closed by Discord, or a
+// reconnect the library gives up.
 func Run(ctx context.Context, cfg BotConfig) error {
 	return runWithOptions(ctx, cfg, clientOptions{})
 }
@@ -241,7 +242,7 @@ func runWithOptions(ctx context.Context, cfg BotConfig, opts clientOptions) erro
 	}
 	d.dispatching.Store(true)
 
-	// A gateway closed for good ends the components too, not only the caller's ctx.
+	// A gateway lost for good ends the components too, not only the caller's ctx.
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -637,14 +638,14 @@ func (d *dispatcher) gatewayClose(_ gateway.Gateway, err error) {
 		return
 	}
 	// Run returns the error only after the shutdown; the log names the cause at once.
-	d.cfg.Logger.Error("discord closed the gateway for good", slog.Any("error", sanitizeToken(err, d.cfg.Token)))
+	d.cfg.Logger.Error("gateway lost for good", slog.Any("error", sanitizeToken(err, d.cfg.Token)))
 	select {
 	case d.gatewayClosed <- err:
 	default:
 	}
 }
 
-// waitForEnd returns nil when ctx ends and an error when the gateway is closed for good. A close
+// waitForEnd returns nil when ctx ends and an error when the gateway is lost for good. A close
 // that is already reported wins over a ctx that ends at the same time.
 func (d *dispatcher) waitForEnd(ctx context.Context) error {
 	var err error
@@ -657,7 +658,7 @@ func (d *dispatcher) waitForEnd(ctx context.Context) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("discord closed the gateway for good: %w", sanitizeToken(err, d.cfg.Token))
+	return fmt.Errorf("gateway lost for good: %w", sanitizeToken(err, d.cfg.Token))
 }
 
 func (d *dispatcher) stop() {

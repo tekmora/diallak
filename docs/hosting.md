@@ -273,7 +273,9 @@ platform's probes; a deployment does not publish the port.
 - **Readiness does not follow reconnects.** A later loss of the gateway
   connection leaves it at ready; the library reconnects by itself. When
   Discord closes the gateway for good (a revoked token, a disallowed intent),
-  readiness turns false and the bot ends with exit code 1.
+  or a reconnect gets an answer the library cannot read, readiness turns false
+  and the bot ends with exit code 1. The error after `gateway lost for good`
+  names the cause.
 - **The address is bound first and answered after the documentation is loaded.**
   A bind failure stops the start ([`cmd/diallak`](../cmd/diallak/main.go),
   `executeBotRun`).
