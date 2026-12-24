@@ -44,6 +44,7 @@ func Validate(def *Definition) []Finding {
 	v.checkTicketThreadReader()
 	v.checkTicketShape()
 	v.checkStaffVisibility()
+	v.checkArchiveAccess()
 	v.checkModeratorVisibility()
 	v.checkFirstAnswer()
 	v.checkVoiceClosed()
