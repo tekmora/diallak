@@ -256,9 +256,11 @@ rules:
   # closed, so that answer can win over the deadline and the test fails now and
   # then. Plain HTTP servers are exempt: there the server learns of the end only
   # after the client's socket is closed. Only // comments may stand between the
-  # wait and the panic. Not decided: a handler declared outside the call; the
-  # request context, or its Done channel, saved in a variable first; a context
-  # derived from the request context; NewUnstartedServer + StartTLS;
+  # wait and the panic. Decided only where the wait reads
+  # <-X.Context().Done(), with .Context().Done() on one line, in a handler
+  # written inside the NewTLSServer call. Any other shape goes unreported, for
+  # example a context or Done channel that is saved, derived or handed to a
+  # helper, a handler declared elsewhere, NewUnstartedServer + StartTLS, or
   # NewTestServer.
   - id: tls-test-handler-must-abort
     languages: [go]
