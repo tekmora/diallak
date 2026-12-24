@@ -249,3 +249,20 @@ rules:
           - pattern-not-inside: |
               $G.SetLimit(...)
               ...
+
+  # ── HISS-15 · a hanging TLS test server sends no late answer ───────────────
+  # When the client gives up, a handler that returns sends an empty 200. Over
+  # TLS the client reads until its socket is closed, so that answer can win
+  # over the deadline and the test fails now and then. Plain HTTP servers are
+  # exempt: there the server learns of the end only after the client's socket
+  # is closed. Not decided: a handler declared outside the NewTLSServer call.
+  - id: tls-test-handler-must-abort
+    languages: [go]
+    severity: ERROR
+    message: >-
+      This handler returns when the client gives up, which sends an empty 200
+      the client can still read over TLS instead of its deadline error. Follow
+      the wait on the request context with panic(http.ErrAbortHandler).
+    patterns:
+      - pattern-inside: httptest.NewTLSServer(...)
+      - pattern-regex: '<-\w+\.Context\(\)\.Done\(\)(?!:?\s*(?://[^\n]*\s*)*panic\(http\.ErrAbortHandler\))'
