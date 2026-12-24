@@ -122,14 +122,15 @@ The new category holds what the hub no longer uses, so that nothing has to be
 deleted to tidy up. The access entry of `general`: `@everyone` may not view;
 moderators may view and read the history, and may not write; the bot's role
 may view only, with no history, writing or deleting, so `Remove message`
-deletes no member's message there. A moderator can still add to a reaction that is already on a
-message, because Discord asks only for the history right there
-([Add Reactions](https://docs.discord.com/developers/resources/message#create-reaction)).
-The bot's view entry lets the
-read return `general`. Archive has no access entry of its own, so
+deletes no member's message there. A moderator can still add to a reaction
+that is already on a message, because Discord asks only for the history right
+there ([Create Reaction][create-reaction]). The bot's view entry lets the read
+return `general`. Archive has no access entry of its own, so
 `@everyone`'s base view lets the read return it too. Compare checks the move
 and entry, and no later plan proposes a second Archive. A channel moved here
 keeps its messages.
+
+[create-reaction]: https://docs.discord.com/developers/resources/message#create-reaction
 
 ### Channels this plan does not touch
 
@@ -194,15 +195,23 @@ The undo steps below name what a person restores and what stays.
 1. **System messages to `lounge`.** The operator sets the server's system
    messages channel by hand, once, before `general` is hidden; otherwise
    join messages would land in a channel nobody sees. The apply path has no
-   action for it.
+   action for it. The operator also looks whether `general` is a default
+   channel of the server's onboarding and takes it out there. The hub does not
+   use onboarding, and neither the compare nor the plan reads it, but Discord
+   may refuse to hide a channel that onboarding shows to every member.
 2. **Definition change.** One pull request adds the category Archive and the
    channel `general` under it with the access entry above. The same pull request
    extends `botChannelCeiling` in `internal/serverdef/validate_bot.go` to allow
    the bot's role entry `VIEW_CHANNEL` and nothing else in a channel under
    Archive. Its tests show that this view entry passes there, that a second
    right such as `READ_MESSAGE_HISTORY` is refused in that entry, and that the
-   same view entry is refused on a plain text channel outside Archive.
-3. **Compare and plan.** Before the plan, a compare run lists every
+   same view entry is refused on a plain text channel outside Archive. The
+   validator also refuses a channel under Archive whose bot entry does not
+   allow the view or does not deny `MANAGE_MESSAGES`
+   (`checkBotArchiveChannels`).
+3. **Compare and plan.** Both runs, and the apply, use an image built from a
+   commit that holds this definition, because the definition is built into the
+   binary. Before the plan, a compare run lists every
    difference, among them entries on `general` for single members or other
    roles; the plan prints its steps only. The operator writes down the channel
    id of `general` and every permission entry it has, outside this repository,
@@ -215,7 +224,10 @@ The undo steps below name what a person restores and what stays.
    entries (the bot, `@everyone`, the moderator role), and the steps for the
    differences listed under [The read](#differences-besides-general). A plan
    line that is in neither list stops the unit, and so does a compare line that
-   none of these steps settles and The read does not list.
+   none of these steps settles and The read does not list. So does a plan
+   without the lines for Archive and `general`: it came from an older image.
+   A person then settles the line, on the server or by a change of the
+   definition, and the unit starts again with the compare.
 
    Before this run the operator switches **Manage Channels** on for the bot's
    role: with its four own rights the bot creates no category and moves no
@@ -228,12 +240,18 @@ The undo steps below name what a person restores and what stays.
    before the run that applies the plan, and the server owner confirms the
    digest and that `general` still has the channel id written down.
 5. **Apply.** The apply run takes that digest and nothing else. After it the
-   operator switches **Manage Channels** off again on the bot's role.
+   operator switches **Manage Channels** off again on the bot's role, and does
+   the same when the plan is refused or not approved, or when the apply fails.
+   After a failed apply, some steps may be done. The operator keeps the id and
+   the entries written down before the first plan, does not write them down
+   anew, and starts again with the compare; the new plan holds only what is
+   still missing.
 6. **Compare.** A compare run afterward shows no difference for Archive and
    `general`, and the channel under Archive has the id written down. The read
    returns both: `general` through the bot's view entry and Archive through
    `@everyone`'s base view. The bot role's `role-name` difference under
-   [The read](#differences-besides-general) remains until a person settles it. The expected `tickets` line remains too.
+   [The read](#differences-besides-general) remains until a person settles it.
+   The expected `tickets` line remains too.
 7. **By hand.** Channel topics and the forum's project tags, because apply
    does not write them ([Applying the server definition](server-apply.md),
    "How a plan is applied"). Before changing the tags, the operator writes
