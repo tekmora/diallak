@@ -30,8 +30,19 @@ func abortsFromSelect(release chan struct{}) *httptest.Server {
 		case <-release:
 		// ok: tls-test-handler-must-abort
 		case <-r.Context().Done():
-			// A comment may stand between the wait and the abort.
+			// A line comment may stand between the wait and the abort.
 			panic(http.ErrAbortHandler)
+		}
+	}))
+}
+
+func commentedOutAbort(release chan struct{}) *httptest.Server {
+	return httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		// ruleid: tls-test-handler-must-abort
+		case <-r.Context().Done():
+			// panic(http.ErrAbortHandler)
 		}
 	}))
 }
