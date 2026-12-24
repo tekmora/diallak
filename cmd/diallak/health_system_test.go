@@ -1,11 +1,5 @@
-//go:build !race
-
 // These tests run the bot's real entry with the real disgo client against a
-// fake Discord on 127.0.0.1. disgo v0.19.6 writes gatewayImpl.heartbeatCancel
-// in its heartbeat goroutine (gateway/gateway.go:451) and reads it in
-// CloseWithCode (gateway/gateway.go:317) without a lock, so the race detector
-// reports the library on every shutdown. The race build therefore leaves this
-// file out, and the CI step "Gateway health tests" runs it without -race.
+// fake Discord on 127.0.0.1.
 
 package main
 

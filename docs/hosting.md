@@ -271,7 +271,9 @@ platform's probes; a deployment does not publish the port.
   probe gets no connection (`TestServer_Negative_ListenerDownAfterContextEnded`
   in [`internal/health`](../internal/health/health_test.go)).
 - **Readiness does not follow reconnects.** A later loss of the gateway
-  connection leaves it at ready; the library reconnects by itself.
+  connection leaves it at ready; the library reconnects by itself. When
+  Discord closes the gateway for good (a revoked token, a disallowed intent),
+  readiness turns false and the bot ends with exit code 1.
 - **The address is bound first and answered after the documentation is loaded.**
   A bind failure stops the start ([`cmd/diallak`](../cmd/diallak/main.go),
   `executeBotRun`).

@@ -220,7 +220,8 @@ func lookupApplication(
 	return app, nil
 }
 
-// Run starts the Discord gateway connection and dispatches interactions to the handler.
+// Run starts the Discord gateway connection and dispatches interactions to the handler. It ends
+// when ctx ends, or with a wrapped error when Discord closes the gateway for good.
 func Run(ctx context.Context, cfg BotConfig) error {
 	return runWithOptions(ctx, cfg, clientOptions{})
 }
@@ -234,10 +235,15 @@ func runWithOptions(ctx context.Context, cfg BotConfig, opts clientOptions) erro
 	// The worker pool bound is MaxConcurrent + 8 immediate busy replies, ensuring goroutines
 	// executing HandleAsk are strictly bounded under HISS-06 even during interaction surges.
 	d := &dispatcher{
-		cfg:       cfg,
-		workerSem: make(chan struct{}, cfg.Handler.maxConcurrent+maxBusyGoroutines),
+		cfg:           cfg,
+		workerSem:     make(chan struct{}, cfg.Handler.maxConcurrent+maxBusyGoroutines),
+		gatewayClosed: make(chan error, 1),
 	}
 	d.dispatching.Store(true)
+
+	// A gateway closed for good ends the components too, not only the caller's ctx.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 
 	client, err := buildClient(ctx, cfg, d, opts)
 	if err != nil {
@@ -249,6 +255,32 @@ func runWithOptions(ctx context.Context, cfg BotConfig, opts clientOptions) erro
 		return err
 	}
 
+	startComponents(ctx, client, cfg, opts, d)
+	if cfg.ReportReady != nil {
+		cfg.ReportReady(true)
+	}
+
+	var closedErr error
+	select {
+	case <-ctx.Done():
+	case err := <-d.gatewayClosed:
+		closedErr = fmt.Errorf("discord closed the gateway for good: %w", sanitizeToken(err, cfg.Token))
+	}
+	if cfg.ReportReady != nil {
+		cfg.ReportReady(false)
+	}
+	d.stop()
+	cancel()
+
+	shutdownErr := shutdownClient(cfg, client, &d.componentsRunning, cfg.ShutdownTimeout)
+	if closedErr != nil {
+		return errors.Join(closedErr, shutdownErr)
+	}
+	return shutdownErr
+}
+
+// startComponents starts the background components that run until ctx ends.
+func startComponents(ctx context.Context, client *bot.Client, cfg BotConfig, opts clientOptions, d *dispatcher) {
 	if cfg.Moderation != nil {
 		d.componentsRunning.Add(1)
 		go func() {
@@ -270,17 +302,6 @@ func runWithOptions(ctx context.Context, cfg BotConfig, opts clientOptions) erro
 			runSupporter(ctx, client.Rest, cfg, opts)
 		}()
 	}
-	if cfg.ReportReady != nil {
-		cfg.ReportReady(true)
-	}
-
-	<-ctx.Done()
-	if cfg.ReportReady != nil {
-		cfg.ReportReady(false)
-	}
-	d.stop()
-
-	return shutdownClient(cfg, client, &d.componentsRunning, cfg.ShutdownTimeout)
 }
 
 func preGatewayStep(
@@ -571,6 +592,7 @@ func buildClient(
 		bot.WithEventListenerFunc(func(e *events.InteractionCreate) {
 			d.handle(ctx, e)
 		}),
+		bot.WithGatewayCloseHandler(d.gatewayClose),
 	}
 	if cfg.Forum != nil {
 		botOpts = append(botOpts, bot.WithCacheConfigOpts(
@@ -609,6 +631,22 @@ type dispatcher struct {
 	stopMu      sync.Mutex
 	// componentsRunning counts the areas and receipt work the shutdown waits for.
 	componentsRunning sync.WaitGroup
+	// gatewayClosed carries the error of a gateway the library will not reconnect.
+	gatewayClosed chan error
+}
+
+// gatewayClose hands the first such error to Run and never blocks the library. Of two reconnects
+// at the same time the library reports the later one as already connected; that gateway is alive.
+func (d *dispatcher) gatewayClose(_ gateway.Gateway, err error) {
+	if errors.Is(err, discord.ErrGatewayAlreadyConnected) {
+		return
+	}
+	// Run returns the error only after the shutdown; the log names the cause at once.
+	d.cfg.Logger.Error("discord closed the gateway for good", slog.Any("error", sanitizeToken(err, d.cfg.Token)))
+	select {
+	case d.gatewayClosed <- err:
+	default:
+	}
 }
 
 func (d *dispatcher) stop() {
