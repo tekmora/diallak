@@ -357,7 +357,8 @@
     {"id": "areas", "name": "Areas", "purpose": "Topic rooms that open at a threshold and close when they stay empty."},
     {"id": "languages", "name": "Languages", "purpose": "One social room per language, opened at a threshold."},
     {"id": "events", "name": "Events", "purpose": "Voice for scheduled events only."},
-    {"id": "staff", "name": "Staff", "purpose": "The moderators' queue and trail."}
+    {"id": "staff", "name": "Staff", "purpose": "The moderators' queue and trail."},
+    {"id": "archive", "name": "Archive", "purpose": "Retired channels, kept for their history."}
   ],
   "channels": [
     {
@@ -632,6 +633,28 @@
         {"role": "everyone", "allow": [], "deny": ["VIEW_CHANNEL"]},
         {"role": "moderator", "allow": ["VIEW_CHANNEL"], "deny": ["SEND_MESSAGES"]},
         {"role": "bot", "allow": ["VIEW_CHANNEL", "SEND_MESSAGES"], "deny": []}
+      ]
+    },
+    {
+      "id": "general",
+      "name": "general",
+      "category": "archive",
+      "type": "text",
+      "purpose": "Retired; kept for its history.",
+      "owner": "operator",
+      "opens": "start",
+      "access": [
+        {
+          "role": "bot",
+          "allow": ["VIEW_CHANNEL"],
+          "deny": ["READ_MESSAGE_HISTORY", "SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "ADD_REACTIONS"]
+        },
+        {"role": "everyone", "allow": [], "deny": ["VIEW_CHANNEL"]},
+        {
+          "role": "moderator",
+          "allow": ["VIEW_CHANNEL", "READ_MESSAGE_HISTORY"],
+          "deny": ["SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "ADD_REACTIONS"]
+        }
       ]
     }
   ],

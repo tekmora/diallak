@@ -5,18 +5,21 @@ This page is the channel and category plan of the replan of 2026-11-19, step 2
 [`server/definition.json`](../server/definition.json) and names every channel
 it keeps, adds, moves or retires.
 
-**Nothing here is applied.** The plan becomes a change of the definition in
-its own pull request; that change goes through the one apply path of
+**Nothing is applied to the server yet.** The definition holds step 2 of the
+[order of application](#order-of-application): the category Archive, `general`
+under it and the narrower limit on the bot's entry. The comparison below is
+with the definition as it was at the read, before that step. A change of the
+definition goes through the one apply path of
 [ADR-0010](adr/0010-bot-rights-and-apply-path.md) only after it was judged.
 The path creates, moves and sets access, and it deletes nothing
 ([Applying the server definition](server-apply.md), "What a plan holds").
 
 ## In short
 
-- **The hub already has the shape of the definition.** All six categories and
-  15 of its 16 channels are there; the sixteenth, `tickets`, is hidden from the
-  bot by design. One channel is there that the definition does not hold:
-  `general`.
+- **The hub already had the shape of the definition at the read.** All six
+  categories and 15 of its 16 channels were there; the sixteenth, `tickets`, is
+  hidden from the bot by design. One channel was there that the definition did
+  not hold: `general`.
 - **The decided shape stays.** A product gets a tag in the support forum, not
   a channel. Topic areas and language rooms open at a threshold
   ([Server definition](server-definition.md), "In short").
@@ -197,12 +200,21 @@ The undo steps below name what a person restores and what stays.
    same view entry is refused on a plain text channel outside Archive.
 3. **Plan.** The plan run of the cluster's run templates reads the hub and
    prints the plan and its digest: `create-category` for Archive,
-   `move-channel` for `general`, `set-access` for its entry, and the
-   differences listed under [The read](#differences-besides-general). A line
-   that is in neither list stops the unit.
+   `move-channel` for `general`, one `set-access` line for each of its three
+   entries (the bot, `@everyone`, the moderator role), and the differences
+   listed under [The read](#differences-besides-general). A line that is in
+   neither list stops the unit.
+   Before this run the operator switches **Manage Channels** on for the bot's
+   role: with its four own rights the bot creates no category and moves no
+   channel, and the plan refuses both
+   ([Applying the server definition](server-apply.md)). A plan with a refusal
+   is not applied. The plan holds the bot's own entry on `general` before the
+   entry that hides the channel from `@everyone`, so the bot sees the channel
+   until the run is through.
 4. **Judgement.** The plan and its digest are judged before the run that
    applies it, and the server owner confirms the digest.
-5. **Apply.** The apply run takes that digest and nothing else.
+5. **Apply.** The apply run takes that digest and nothing else. After it the
+   operator switches **Manage Channels** off again on the bot's role.
 6. **Compare.** A compare run afterward shows no difference for Archive and
    `general`, because the read returns both: `general` through the bot's view
    entry and Archive through `@everyone`'s base view. The bot

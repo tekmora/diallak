@@ -35,7 +35,7 @@ func (v *validator) checkBotChannelCeilings(botRole *Role) {
 			continue
 		}
 		allowed := botChannelCeiling(ch)
-		if v.invitesChannel(ch.ID) {
+		if v.invitesChannel(ch.ID) && ch.Category != archiveCategoryID {
 			allowed["CREATE_INSTANT_INVITE"] = struct{}{}
 		}
 		p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, botRole.ID)
@@ -47,10 +47,18 @@ func (v *validator) checkBotChannelCeilings(botRole *Role) {
 	}
 }
 
+// archiveCategoryID is the category of the retired channels (docs/channel-plan.md).
+const archiveCategoryID = "archive"
+
 // botChannelCeiling returns what an entry of the bot's role may allow in ch: what the functions
-// of ch's kind need.
+// of ch's kind need. A channel under the archive category takes the view entry alone, whatever its
+// kind: the read has to return it, and no function works there.
 func botChannelCeiling(ch Channel) map[string]struct{} {
 	allowed := make(map[string]struct{}, 4)
+	if ch.Category == archiveCategoryID {
+		allowed["VIEW_CHANNEL"] = struct{}{}
+		return allowed
+	}
 	if ch.FirstAnswer {
 		allowed["VIEW_CHANNEL"] = struct{}{}
 		allowed["READ_MESSAGE_HISTORY"] = struct{}{}
