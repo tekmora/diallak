@@ -230,10 +230,10 @@ The undo steps below name what a person restores and what stays.
    or `general`. A compare that lists `general` as `channel-extra` came from an
    image without this definition: the operator puts the right image in place.
    Every other line that stopped the unit is settled by a person, on the server
-   or by a change of the definition. After each stop the operator switches **Manage Channels** off
-   again if it is on, and the unit starts again with the compare. Nothing open
-   on Archive and `general` means that the server already matches there; the
-   plan then holds no line for them.
+   or by a change of the definition. After each stop the operator switches
+   **Manage Channels** off again if it is on, and the unit starts again with the
+   compare. Nothing open on Archive and `general` means that the server already
+   matches there; the plan then holds no line for them.
 
    Before this run the operator switches **Manage Channels** on for the bot's
    role: with its four own rights the bot creates no category and moves no
@@ -263,13 +263,16 @@ The undo steps below name what a person restores and what stays.
    down the forum's live tag list, with names and order. A later apply action
    can take this over.
 
-Undoing:
+Undoing (keep this version of the list at hand, because the reverts below take
+it out of the page):
 
 - The operator sets the system messages channel back by hand.
 - Revert the pull request that added the `archive-access` check, then the
   definition pull request, both in one change: the check and its tests use the
   category and the channel, so the code does not build with the second revert
-  alone. A later apply run takes back none of
+  alone. Every later compare, plan and apply uses an image built from the
+  reverted commit; an older one would plan the move to Archive again. A later
+  apply run takes back none of
   the server changes listed below: the reverted definition does not describe
   the old state of `general`. The bot's `announcements` entry stays: the
   definition required it before this change and still requires it after the

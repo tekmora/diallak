@@ -6,7 +6,12 @@ import (
 )
 
 func TestArchiveAccess_Positive_CommittedSet(t *testing.T) {
-	for _, f := range Validate(valid(t)) {
+	def := valid(t)
+	// The rule finds its channels by this id. Under another one it would check nothing.
+	if got := channelOf(t, def, "general").Category; got != archiveCategoryID {
+		t.Errorf("general is in category %q, want %q", got, archiveCategoryID)
+	}
+	for _, f := range Validate(def) {
 		if f.Code == CodeArchiveAccess {
 			t.Errorf("unexpected archive-access finding on the committed definition: %+v", f)
 		}
