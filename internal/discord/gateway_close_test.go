@@ -2,6 +2,7 @@ package discord
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -49,5 +50,29 @@ func TestGatewayClose_Boundary_KeepsTheFirstErrorAndNeverBlocks(t *testing.T) {
 
 	if got := <-d.gatewayClosed; !errors.Is(got, first) {
 		t.Fatalf("reported close = %v, want %v", got, first)
+	}
+}
+
+func TestWaitForEnd_Negative_ReportedCloseWinsOverTheStop(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	closed := errors.New("close 4004")
+	// Both are ready, and select picks one at random: one round proves nothing.
+	for range 100 {
+		d, _ := closeDispatcher()
+		d.gatewayClose(nil, closed)
+		if err := d.waitForEnd(ctx); !errors.Is(err, closed) {
+			t.Fatalf("waitForEnd = %v, want %v", err, closed)
+		}
+	}
+}
+
+func TestWaitForEnd_Positive_StopAloneIsNoError(t *testing.T) {
+	d, _ := closeDispatcher()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if err := d.waitForEnd(ctx); err != nil {
+		t.Fatalf("waitForEnd = %v, want nil", err)
 	}
 }

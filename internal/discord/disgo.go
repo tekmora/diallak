@@ -260,12 +260,7 @@ func runWithOptions(ctx context.Context, cfg BotConfig, opts clientOptions) erro
 		cfg.ReportReady(true)
 	}
 
-	var closedErr error
-	select {
-	case <-ctx.Done():
-	case err := <-d.gatewayClosed:
-		closedErr = fmt.Errorf("discord closed the gateway for good: %w", sanitizeToken(err, cfg.Token))
-	}
+	closedErr := d.waitForEnd(ctx)
 	if cfg.ReportReady != nil {
 		cfg.ReportReady(false)
 	}
@@ -647,6 +642,22 @@ func (d *dispatcher) gatewayClose(_ gateway.Gateway, err error) {
 	case d.gatewayClosed <- err:
 	default:
 	}
+}
+
+// waitForEnd returns nil when ctx ends and an error when the gateway is closed for good. A close
+// that is already reported wins over a ctx that ends at the same time.
+func (d *dispatcher) waitForEnd(ctx context.Context) error {
+	var err error
+	select {
+	case err = <-d.gatewayClosed:
+	case <-ctx.Done():
+		select {
+		case err = <-d.gatewayClosed:
+		default:
+			return nil
+		}
+	}
+	return fmt.Errorf("discord closed the gateway for good: %w", sanitizeToken(err, d.cfg.Token))
 }
 
 func (d *dispatcher) stop() {

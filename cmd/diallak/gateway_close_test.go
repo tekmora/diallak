@@ -49,6 +49,10 @@ func (g *closingGateway) serve(t *testing.T, conn *websocket.Conn, useZstd bool)
 		t.Errorf("set read deadline: %v", err)
 		return
 	}
+	if err := conn.SetWriteDeadline(time.Now().Add(gatewayConnLife)); err != nil {
+		t.Errorf("set write deadline: %v", err)
+		return
+	}
 	send, closeEnc, err := createWSSender(conn, useZstd)
 	if err != nil {
 		t.Errorf("create ws sender: %v", err)
@@ -91,7 +95,10 @@ func (g *closingGateway) first(t *testing.T, conn *websocket.Conn, send func([]b
 func startClosingGateway(t *testing.T, second func(*websocket.Conn, func([]byte) error)) *closingGateway {
 	t.Helper()
 	g := &closingGateway{closeCode: make(chan int, 1), closeText: "closed by the test", second: second}
-	upgrader := websocket.Upgrader{CheckOrigin: func(_ *http.Request) bool { return true }}
+	upgrader := websocket.Upgrader{
+		HandshakeTimeout: gatewayWait,
+		CheckOrigin:      func(_ *http.Request) bool { return true },
+	}
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		useZstd := r.URL.Query().Get("compress") == "zstd-stream"
 		conn, err := upgrader.Upgrade(w, r, nil)
