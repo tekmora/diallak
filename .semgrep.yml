@@ -257,8 +257,9 @@ rules:
   # then. Plain HTTP servers are exempt: there the server learns of the end only
   # after the client's socket is closed. Only // comments may stand between the
   # wait and the panic. Not decided: a handler declared outside the call; the
-  # request context, or its Done channel, saved in a variable first;
-  # NewUnstartedServer + StartTLS; NewTestServer.
+  # request context, or its Done channel, saved in a variable first; a context
+  # derived from the request context; NewUnstartedServer + StartTLS;
+  # NewTestServer.
   - id: tls-test-handler-must-abort
     languages: [go]
     severity: ERROR
@@ -271,4 +272,4 @@ rules:
       # The code pattern keeps comments and strings out; the regex, which sees
       # raw text, decides what follows the wait.
       - pattern: <-$REQ.Context().Done()
-      - pattern-regex: '<-[\w.]+\.Context\(\)\.Done\(\)(?!:?\s*(?://[^\n]*\n\s*)*panic\(http\.ErrAbortHandler\))'
+      - pattern-regex: '\.Context\(\)\.Done\(\)(?!\)*:?\s*(?://[^\n]*\n\s*)*panic\(http\.ErrAbortHandler\))'
