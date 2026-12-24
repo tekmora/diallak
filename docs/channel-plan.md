@@ -229,8 +229,8 @@ The undo steps below name what a person restores and what stays.
    that lacks the line for something the compare still shows as open on Archive
    or `general`. A compare that lists `general` as `channel-extra` came from an
    image without this definition: the operator puts the right image in place.
-   Any other such line a person settles, on the server or by a change of the
-   definition. After each stop the operator switches **Manage Channels** off
+   Every other line that stopped the unit is settled by a person, on the server
+   or by a change of the definition. After each stop the operator switches **Manage Channels** off
    again if it is on, and the unit starts again with the compare. Nothing open
    on Archive and `general` means that the server already matches there; the
    plan then holds no line for them.
@@ -266,7 +266,10 @@ The undo steps below name what a person restores and what stays.
 Undoing:
 
 - The operator sets the system messages channel back by hand.
-- Revert the definition pull request. A later apply run takes back none of
+- Revert the pull request that added the `archive-access` check, then the
+  definition pull request, both in one change: the check and its tests use the
+  category and the channel, so the code does not build with the second revert
+  alone. A later apply run takes back none of
   the server changes listed below: the reverted definition does not describe
   the old state of `general`. The bot's `announcements` entry stays: the
   definition required it before this change and still requires it after the

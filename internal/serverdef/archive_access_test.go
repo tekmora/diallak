@@ -52,6 +52,7 @@ func TestArchiveAccess_Negative_ModeratorWrites(t *testing.T) {
 	}
 	for _, right := range []string{
 		"CREATE_PRIVATE_THREADS", "SEND_POLLS", "SEND_VOICE_MESSAGES", "USE_EXTERNAL_APPS", "PIN_MESSAGES",
+		"CONNECT",
 	} {
 		cases = append(cases, plantedCase{right + " allowed", allowOnGeneral("moderator", right),
 			CodeArchiveAccess, path, ": " + right})

@@ -87,9 +87,10 @@ func (v *validator) checkStaffVisibility() {
 }
 
 // archiveWriteRights are the rights with which a role adds something to a channel or pins in it.
+// CONNECT stands for every voice right: none of them works without it.
 var archiveWriteRights = []string{
 	"SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "CREATE_PRIVATE_THREADS", "ADD_REACTIONS",
-	"SEND_POLLS", "SEND_VOICE_MESSAGES", "USE_EXTERNAL_APPS", "PIN_MESSAGES",
+	"SEND_POLLS", "SEND_VOICE_MESSAGES", "USE_EXTERNAL_APPS", "PIN_MESSAGES", "CONNECT",
 }
 
 // checkArchiveAccess keeps an archived channel closed: a moderator reads it and adds nothing, every
