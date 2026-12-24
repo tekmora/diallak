@@ -1,0 +1,2 @@
+type: fixed
+title: The bot ends with an error when Discord closes the gateway for good, instead of staying ready without hearing anything

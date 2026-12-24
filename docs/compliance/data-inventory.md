@@ -176,6 +176,7 @@ Check: `line` and `Sweep` in
 | At start: number of sources and passages, each source with its revision, whether a model is configured, the model alias | `lusoris/SnatchArr@9e70c2e03d22` | No |
 | Name of a command or numeric type of an interaction the bot does not serve, at debug level only | `other` | No |
 | Type of a recovered program fault | `string` | No |
+| When the gateway is lost for good: the text of the error, without the bot token | `websocket: close 4004` | No |
 | Warnings and errors of the Discord library: the message and listed fields only (counters, durations, flags, status codes, type names, the name of the library part); for an error its Go type names, never its text; the number of fields held back | `rate limit exceeded`, `retry_after`, `error_types`, `dropped_attrs` | No |
 <!-- markdownlint-enable MD013 -->
 

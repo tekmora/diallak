@@ -1938,7 +1938,7 @@ func TestRun_Positive_ServerApplyCommandIsolation(t *testing.T) {
 	}
 }
 
-// roundTripFunc lives in an untagged file because race builds also need it (news_test.go).
+// roundTripFunc serves the fake transports of this package's tests.
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
