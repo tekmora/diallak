@@ -27,6 +27,19 @@ unclosed HTML comment hides the rest of the text. Comment markers inside inline
 code are literal only when the code span opens and closes on one line. A code
 span running onto the next line does not protect them.
 
+The workflow [`readme-invite.yml`](.github/workflows/readme-invite.yml) lists
+every README that does not link the `hub` invite of
+[`server/definition.json`](server/definition.json): the README of each news
+repository and the profile README of each owner. It reads them weekly and on
+manual dispatch. A pull request that touches the check runs its self-test and
+reads the definition and the exception list, not the READMEs. The check
+takes each README as GitHub renders it, so an address in a comment or in code
+does not count.
+A README that may lack the link for a while is listed in
+[`readme_invite_exceptions.json`](tools/ci/readme_invite_exceptions.json) with a
+reason and a category: C expires 10 days and D 120 days after it was added. An
+expired or no longer needed entry fails the check.
+
 ### Modernized NASA JPL Power-of-10 Rules
 
 1. **Simple Control Flow (HISS-01)**: Recursion is strictly banned; call graph
