@@ -216,7 +216,8 @@ The undo steps below name what a person restores and what stays.
    roles; the plan prints its steps only. The operator writes down the channel
    id of `general` and every permission entry it has, outside this repository,
    because the plan names channels by name and apply replaces the entries of
-   the three roles.
+   the three roles. This record is made once, before the first plan; every
+   later start of the unit keeps it.
 
    The plan run of the cluster's run templates then reads the hub and
    prints the plan and its digest: `create-category` for Archive,
@@ -225,9 +226,12 @@ The undo steps below name what a person restores and what stays.
    differences listed under [The read](#differences-besides-general). A plan
    line that is in neither list stops the unit, and so does a compare line that
    none of these steps settles and The read does not list. So does a plan
-   without the lines for Archive and `general`: it came from an older image.
-   A person then settles the line, on the server or by a change of the
-   definition, and the unit starts again with the compare.
+   that lacks the line for something the compare still shows as open on Archive
+   or `general`. A compare before the first apply that shows nothing open there
+   stops the unit too: it came from an older image. The operator switches the
+   right named in the next paragraph off again, a person settles the line, on
+   the server or by a change of the definition, and the unit starts again with
+   the compare.
 
    Before this run the operator switches **Manage Channels** on for the bot's
    role: with its four own rights the bot creates no category and moves no
@@ -241,11 +245,10 @@ The undo steps below name what a person restores and what stays.
    digest and that `general` still has the channel id written down.
 5. **Apply.** The apply run takes that digest and nothing else. After it the
    operator switches **Manage Channels** off again on the bot's role, and does
-   the same when the plan is refused or not approved, or when the apply fails.
-   After a failed apply, some steps may be done. The operator keeps the id and
-   the entries written down before the first plan, does not write them down
-   anew, and starts again with the compare; the new plan holds only what is
-   still missing.
+   the same when the unit stops at step 3, when the plan is refused or not
+   approved, or when the apply fails. After a failed apply, some steps may be
+   done. The unit starts again with the compare and keeps the record from
+   step 3; the new plan holds only what is still missing.
 6. **Compare.** A compare run afterward shows no difference for Archive and
    `general`, and the channel under Archive has the id written down. The read
    returns both: `general` through the bot's view entry and Archive through

@@ -96,6 +96,9 @@ const (
 	// CodeStaffVisibility flags visibility of staff channels granted to unauthorized roles.
 	CodeStaffVisibility = "staff-visibility"
 
+	// CodeArchiveAccess marks an archived channel that members see or that a moderator can write in.
+	CodeArchiveAccess = "archive-access"
+
 	// CodeTrail flags a trail channel that is not the one staff channel whose history the bot reads.
 	CodeTrail = "trail"
 

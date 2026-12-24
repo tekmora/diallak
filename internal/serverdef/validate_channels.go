@@ -86,6 +86,58 @@ func (v *validator) checkStaffVisibility() {
 	}
 }
 
+// archiveWriteRights are the rights with which a role adds something to a channel.
+var archiveWriteRights = []string{
+	"SEND_MESSAGES", "SEND_MESSAGES_IN_THREADS", "CREATE_PUBLIC_THREADS", "CREATE_PRIVATE_THREADS", "ADD_REACTIONS",
+}
+
+// checkArchiveAccess keeps an archived channel closed: a moderator reads it and adds nothing, every
+// other role but the operator does not see it. checkBotArchiveChannels holds the bot's part.
+func (v *validator) checkArchiveAccess() {
+	for i := range v.def.Channels {
+		ch := &v.def.Channels[i]
+		if ch.Category != archiveCategoryID {
+			continue
+		}
+		for _, r := range v.def.Roles {
+			p := fmt.Sprintf("channels[%s].access[%s]", ch.ID, r.ID)
+			switch r.Kind {
+			case "operator", "bot":
+			case "moderator":
+				v.checkArchiveModerator(r.ID, ch.ID, p)
+			default:
+				v.checkArchiveMember(r.ID, ch, p)
+			}
+		}
+	}
+}
+
+func (v *validator) checkArchiveModerator(roleID, channelID, path string) {
+	rights := granted(v.def, roleID, channelID)
+	for _, right := range archiveWriteRights {
+		if _, ok := rights[right]; ok {
+			v.add(CodeArchiveAccess, path, "a moderator can write in the archived channel: "+right)
+		}
+	}
+}
+
+// checkArchiveMember also refuses an entry that allows a right without the view: a moderator who
+// holds the role as well would get that right in the channel.
+func (v *validator) checkArchiveMember(roleID string, ch *Channel, path string) {
+	if _, ok := Effective(v.def, roleID, ch.ID)["VIEW_CHANNEL"]; ok {
+		v.add(CodeArchiveAccess, path, "archived channel visible to a role other than operator, moderator or bot")
+	}
+	acc := findAccess(ch.Access, roleID)
+	if acc == nil {
+		return
+	}
+	for _, right := range acc.Allow {
+		if right != "VIEW_CHANNEL" {
+			v.add(CodeArchiveAccess, path, "entry in archived channel allows "+right)
+		}
+	}
+}
+
 func (v *validator) checkFirstAnswer() {
 	for _, ch := range v.def.Channels {
 		p := fmt.Sprintf("channels[%s]", ch.ID)
