@@ -16,7 +16,8 @@ and applying one plan. None of it was run against Discord
 
 - **From the first day:** the rules, announcements, one lounge, the support
   forum, a ticket channel, a voice room for scheduled events, and two channels
-  for the moderators.
+  for the moderators. The retired `general` stays under Archive, where only
+  moderators read it.
 - **Products get a tag, not a channel.** The support forum carries one tag
   for each product with a repository of its own:
   [Diallak](https://github.com/tekmora/diallak),
@@ -100,8 +101,8 @@ after the definition and a file over one mebibyte are refused
 | `metrics` | What a threshold rule may measure, and from which data | 2 |
 | `roles` | Every role with its kind, who assigns it, its server-wide permissions and, where stated, how it is shown | 32 |
 | `role_order` | The roles from the highest to the lowest, without the role every member holds and the roles another party manages | 28 |
-| `categories` | The groups channels are shown in | 6 |
-| `channels` | Every channel with type, purpose, owner and the permissions it changes per role | 16 |
+| `categories` | The groups channels are shown in | 7 |
+| `channels` | Every channel with type, purpose, owner and the permissions it changes per role | 17 |
 | `areas` | The rooms that open at a threshold, each with an opening and a closing rule | 8 |
 | `choices` | The questions the bot's areas command offers and the role each option gives | 3 questions |
 | `automation` | Who does what: the bot, the platform or the operator, and whether it is built | 17 |
@@ -156,7 +157,7 @@ Each finding has a code, a path into the file and a message.
 | `moderator-visibility` | A channel that a moderator cannot see |
 | `voice-closed` | A voice channel that members can join between events or use without push-to-talk |
 | `operator-only`, `moderation-only` | Administration rights outside the operator role; moderation rights outside the operator role; any right on the Moderator role itself. The bot's role passes for its four rights only |
-| `bot-rights` | A bot role that lacks one of its four rights or holds another; an entry of the bot's role that allows more than its kind of channel needs; a moderators' channel the bot cannot write in; a ticket channel the bot can see |
+| `bot-rights` | A bot role that lacks one of its four rights or holds another; an entry of the bot's role that allows more than its kind of channel needs, or anything but the view in a channel under Archive; a moderators' channel the bot cannot write in; a ticket channel the bot can see; a channel under Archive without an entry of the bot that allows the view and denies `MANAGE_MESSAGES` |
 | `role-order` | A role missing from the order or listed twice; a managed role in the order; a role the operator assigns that does not stand above the bot's role; a role the bot assigns, by itself or from a member's choice, that does not stand below it |
 | `nothing-attaches` | A permission on a recognition, interest, language, notification or managed role; a channel entry that allows something to a recognition or notification role |
 | `role-grant` | A role assigned by the wrong party, such as a member's choice handing out the moderator role, or a managed role not assigned by the platform or an integration; an interest, language or notification role that is not the option of exactly one question; an option that gives a role of another kind; a notification role that does not state `mentionable: true`; `mentionable` on a managed role; `shown_apart` or `mentionable` on the bot's role or on the role every member holds |
@@ -215,13 +216,23 @@ which must stand above the roles they give. The bot only reads who holds them
 ([ADR-0024](adr/0024-supporter-roles-from-funding-platforms.md)).
 
 In channels the bot's role has an entry only where a function needs one: the
-support forum, the two moderators' channels, the eight area channels and the
-announcement channel. On the announcement channel it may see and send, which
-posting and crossposting its own release and advisory posts need
-([ADR-0019](adr/0019-news-posts.md), point 4). It is denied the ticket
-channel. On `rules` its entry allows only `CREATE_INSTANT_INVITE`, number 1;
-`@everyone` supplies `VIEW_CHANNEL` ([definition](../server/definition.json),
+support forum, the two moderators' channels, the eight area channels, the
+announcement channel and `general` under Archive. On the announcement channel
+it may see and send, which posting and crossposting its own release and
+advisory posts need ([ADR-0019](adr/0019-news-posts.md), point 4). It is
+denied the ticket channel. On `rules` its entry allows only
+`CREATE_INSTANT_INVITE`, number 1; `@everyone` supplies `VIEW_CHANNEL` ([definition](../server/definition.json),
 [ADR-0029](adr/0029-the-bot-creates-the-hub-invite.md)).
+
+`general` under Archive is retired and kept for its history
+([channel plan](channel-plan.md#archive)): members do not see it, and
+moderators read it and do not write in it. The bot's entry there allows the
+view alone, so that the read returns the channel, and denies
+`MANAGE_MESSAGES`, so that `Remove message` deletes no member's message there.
+In a channel under Archive the validator asks for both, and lets the bot's
+entry allow nothing else, whatever the kind of the channel
+(`botChannelCeiling` and `checkBotArchiveChannels` in
+[`validate_bot.go`](../internal/serverdef/validate_bot.go)).
 
 ## Thresholds
 
