@@ -6,12 +6,12 @@ toolchain go1.27.5
 
 require (
 	github.com/caarlos0/env/v11 v11.4.2
-	github.com/disgoorg/disgo v0.20.0
+	github.com/disgoorg/disgo v0.21.0
 	github.com/disgoorg/omit v1.0.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
-	github.com/klauspost/compress v1.20.4
-	github.com/yuin/goldmark/v2 v2.1.16
+	github.com/klauspost/compress v1.21.0
+	github.com/yuin/goldmark/v2 v2.2.1
 )
 
 require (
