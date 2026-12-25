@@ -38,6 +38,7 @@ overrides:
     require_signed_commits: true
     required_approving_reviewers: 1
     review_mode: single_maintainer
+    merge_queue: true
     dismiss_stale_reviews: true
     # Declared at its live value; the forge default is the stricter one.
     require_extra_approval_for_unattributed_changes: true
