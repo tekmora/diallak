@@ -25,7 +25,9 @@ section containing a task-list item must contain a task-list item in the pull
 request. Text inside HTML comments and fenced code blocks is ignored. An
 unclosed HTML comment hides the rest of the text. Comment markers inside inline
 code are literal only when the code span opens and closes on one line. A code
-span running onto the next line does not protect them.
+span running onto the next line does not protect them. In the merge queue the
+job reports the same name without checking again: the description was decided on
+the pull request.
 
 The workflow [`readme-invite.yml`](.github/workflows/readme-invite.yml) lists
 every README that does not link the `hub` invite of

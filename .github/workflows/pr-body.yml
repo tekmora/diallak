@@ -3,14 +3,17 @@ name: PR description
 
 # Check that the pull request body fills the template sections in order.
 # The checker self-test runs planted cases before checking the body.
+# A merge group has no body of its own: the job reports the same required name
+# there and says that the check was decided on the pull request.
 'on':
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
 
 permissions: {}
 
 concurrency:
-  group: pr-description-${{ github.event.pull_request.number }}
+  group: pr-description-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,16 +37,33 @@ jobs:
           echo "::error title=$TITLE::$MESSAGE"
           echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
           exit 1
+      - name: Decided on the pull request
+        if: github.event_name == 'merge_group'
+        shell: bash
+        env:
+          MESSAGE: >-
+            The description was checked on the pull request. A pull request
+            enters the merge queue only after that required check passed, and
+            a merge group has no description to check.
+        run: |
+          echo "::notice title=Decided on the pull request::$MESSAGE"
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
       # yamllint disable-line rule:line-length
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: github.event.pull_request.draft != true
+        if: >-
+          github.event_name == 'pull_request'
+          && github.event.pull_request.draft != true
         with:
           persist-credentials: false
       - name: Checker self-test
-        if: github.event.pull_request.draft != true
+        if: >-
+          github.event_name == 'pull_request'
+          && github.event.pull_request.draft != true
         run: python3 -I tools/ci/pr_body_check.py --self-test
       - name: Check the description
-        if: github.event.pull_request.draft != true
+        if: >-
+          github.event_name == 'pull_request'
+          && github.event.pull_request.draft != true
         timeout-minutes: 1
         env:
           GH_TOKEN: ${{ github.token }}
