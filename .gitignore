@@ -16,3 +16,6 @@ bin/
 /.claude/settings.local.json
 /.standards-receipt.json
 # END praetor private artifacts
+
+/site/
+__pycache__/
