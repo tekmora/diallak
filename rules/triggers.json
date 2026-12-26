@@ -38,11 +38,11 @@
         "Diallak"
       ],
       "answer": {
-        "path": "README.md",
+        "path": "docs/verify-release.md",
         "heading": "Verifying a release"
       },
       "links": [
-        "README.md"
+        "docs/verify-release.md"
       ],
       "must_match": [
         "How do I verify a Diallak release image?",
@@ -93,11 +93,11 @@
         "Diallak"
       ],
       "answer": {
-        "path": "README.md",
+        "path": "docs/configuration.md",
         "heading": "Starting the bot"
       },
       "links": [
-        "README.md"
+        "docs/configuration.md"
       ],
       "must_match": [
         "How do I start Diallak?",

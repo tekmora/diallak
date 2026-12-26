@@ -41,13 +41,13 @@ func TestDefaults_Positive_BuiltInValuesArePinned(t *testing.T) {
 	}
 }
 
-// The README tells an operator the default and the range of every optional setting. This test
+// The configuration page tells an operator the default and the range of every optional setting. This test
 // builds each table row from the constants the code uses, so the table cannot say something the
 // code does not do.
-func TestReadme_Negative_OptionalSettingsTableMatchesTheCode(t *testing.T) {
-	readme, err := os.ReadFile("../../README.md")
+func TestConfiguration_Negative_OptionalSettingsTableMatchesTheCode(t *testing.T) {
+	configuration, err := os.ReadFile("../../docs/configuration.md")
 	if err != nil {
-		t.Fatalf("read README: %v", err)
+		t.Fatalf("read configuration.md: %v", err)
 	}
 	rows := []struct {
 		variable      string
@@ -65,13 +65,13 @@ func TestReadme_Negative_OptionalSettingsTableMatchesTheCode(t *testing.T) {
 	}
 	for _, row := range rows {
 		pattern := `(?m)^\| ` + regexp.QuoteMeta("`"+row.variable+"`") + ` \| [^|]+ \| ` + regexp.QuoteMeta(row.defaultAndRng) + ` \|$`
-		if !regexp.MustCompile(pattern).Match(readme) {
-			t.Errorf("README has no row for %s with default and range %q", row.variable, row.defaultAndRng)
+		if !regexp.MustCompile(pattern).Match(configuration) {
+			t.Errorf("configuration.md has no row for %s with default and range %q", row.variable, row.defaultAndRng)
 		}
 	}
 }
 
-// short writes a duration the way the README does: 60s, 10m, 5m.
+// short writes a duration the way configuration.md does: 60s, 10m, 5m.
 func short(d time.Duration) string {
 	if d >= time.Minute && d%time.Minute == 0 && d != time.Minute {
 		return fmt.Sprintf("%dm", d/time.Minute)

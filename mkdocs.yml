@@ -86,3 +86,42 @@ validation:
     not_found: warn
     anchors: warn
     unrecognized_links: warn
+
+exclude_docs: |
+  /requirements.in
+  /requirements.txt
+  /adr/0000-template.md
+  # Drafts: filled for review, not published to members yet.
+  /compliance/imprint.md
+  /compliance/privacy-notice.md
+
+nav:
+  - Home: index.md
+  - Start:
+      - getting-started.md
+      - configuration.md
+      - hosting.md
+      - live-test.md
+  - Guide:
+      - moderator-guide.md
+      - rule-answers.md
+      - server-definition.md
+      - server-apply.md
+      - channel-plan.md
+  - Reference:
+      - product.md
+      - development.md
+      - releasing.md
+      - verify-release.md
+      - Compliance:
+          - compliance/README.md
+          - compliance/ai-disclosure.md
+          - compliance/data-inventory.md
+          - compliance/legal-research.md
+          - compliance/record-of-processing.md
+          - compliance/server-rules.md
+          - compliance/support-forum-answer.md
+  - Decisions: adr/README.md
+  - Status: roadmap.md
+
+copyright: Code under EUPL-1.2; documentation under CC BY-SA 4.0.
