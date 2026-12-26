@@ -28,14 +28,14 @@ checked. A value that was not measured says so.
 | Size | 22,053,900 bytes unpacked, `linux/amd64`, for the released image 0.1.1. The files in an image built from the tree of 2026-12-24 add up to 15,858,753 bytes (`linux/amd64`) and 14,756,929 bytes (`linux/arm64`) | The released image 0.1.1; the `image` jobs in [`ci.yml`](../.github/workflows/ci.yml) build the image on each platform for every pull request, and [`image_smoke.py`](../tools/ci/image_smoke.py) fails above 17,440,000 bytes |
 | User | `65532:65532`, not root | [`Dockerfile`](../Dockerfile); the `image` jobs fail on any other user |
 | Contents | The static binary on a distroless base without a shell | [`Dockerfile`](../Dockerfile) |
-| Signature, provenance, SBOM | Signed by the release workflow at its tag, with build provenance; one SBOM per platform on the release page | [README](../README.md), "Verifying a release": tried against 0.1.1 |
+| Signature, provenance, SBOM | Signed by the release workflow at its tag, with build provenance; one SBOM per platform on the release page | [Verifying a release](verify-release.md): tried against 0.1.1 |
 | Visibility | Public: a pull needs no login | `crane digest ghcr.io/tekmora/diallak:0.1.1` without credentials returned the digest above on 2026-10-11 |
 <!-- markdownlint-enable MD013 -->
 
 A deployment may set repository variable `CREDITS_URL` (the address of the
 credits page) and repository secret `SUPPORTER_NAMES` (the supporter names to
 refuse in release notes, one name per line) for the release workflow
-([README](../README.md), "A release is cut in three steps").
+([Releasing](releasing.md), "A release is cut in three steps").
 
 The root filesystem can be read-only and no temporary directory is needed. The
 only file the bot writes is the news state file, when the news function is on;
@@ -48,9 +48,11 @@ through a temporary file in the same directory
 Rule answers, excerpt answers and refusals name the tickets channel;
 `DIALLAK_TICKETS_CHANNEL` sets its wording.
 
-The [README](../README.md) lists every variable with its default and range:
-"Run" for the required ones, "Optional settings" for the rest. A variable that
-is missing or out of range stops the start with a message that names it.
+[Configuration](configuration.md) lists every variable with its default and
+range: the main table for the required ones,
+[Optional settings](configuration.md#optional-settings) for the rest. A
+variable that is missing or out of range stops the start with a message that
+names it.
 
 - **Credentials are files.** `DIALLAK_TOKEN_FILE` and, when the model endpoint
   needs one, `DIALLAK_MODEL_KEY_FILE` name files of at most 4096 bytes that the
@@ -191,7 +193,7 @@ this contract synchronized with the codebase
   below).
 - **Image pinned by digest.** The deployment pins the image by content digest
   from the release page rather than a mutable tag ("Image" above, and
-  [README](../README.md)).
+  [Verifying a release](verify-release.md)).
 - **Health probes.** When `DIALLAK_HEALTH_ADDR` is set, probes target
   `/healthz` for liveness and `/readyz` for readiness ("Health checks" below,
   and [ADR-0007](adr/0007-health-listener.md)).
@@ -231,8 +233,7 @@ this contract synchronized with the codebase
   the bot never does. It is the operator's act at the cutover, and it is needed
   again after a change of `DIALLAK_QUESTION_MAX_CHARS` and after an update that
   adds a command, such as `/areas` or the moderation commands
-  ([README](../README.md),
-  "Commands are registered by hand").
+  ([Configuration](configuration.md#commands-are-registered-by-hand)).
 
 ## Two shapes of deployment
 
@@ -335,8 +336,8 @@ Features that need stored state come with their own record
 ## The documentation directory
 
 `DIALLAK_CORPUS_DIR` names a directory with one checkout per source and a
-`manifest.json` that names each source and its revision ([README](../README.md),
-"The documentation directory").
+`manifest.json` that names each source and its revision
+([Configuration](configuration.md#the-documentation-directory)).
 
 - **The deployment fills it before the bot starts.** A step that runs first
   fetches each source at a pinned revision into a volume and writes the manifest

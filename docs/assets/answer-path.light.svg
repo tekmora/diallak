@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" width="720" height="470" font-family="Inter, ui-sans-serif, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Connector lines -->
+  <line x1="195" y1="80" x2="195" y2="124" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="315" y1="152" x2="413" y2="152" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="195" y1="178" x2="195" y2="244" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="305" y1="272" x2="413" y2="272" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="195" y1="298" x2="195" y2="364" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Edge label boxes -->
+  <rect x="339" y="139" width="44" height="26" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="361" y="157" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">yes</text>
+
+  <rect x="173" y="196" width="44" height="26" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="195" y="214" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">no</text>
+
+  <rect x="334" y="259" width="44" height="26" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="356" y="277" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">yes</text>
+
+  <rect x="173" y="316" width="44" height="26" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="195" y="334" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">no</text>
+
+  <!-- Input node -->
+  <rect x="55" y="16" width="280" height="64" rx="10" fill="#ffffff" stroke="#0891b2" stroke-width="2"/>
+  <text x="195" y="43" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">Question from /ask</text>
+  <text x="195" y="63" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">or an opted-in forum post</text>
+
+  <!-- Decision 1: Trigger table -->
+  <rect x="75" y="126" width="240" height="52" rx="26" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="195" y="157" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Trigger table matches?</text>
+
+  <!-- Step 1: Fixed documentation text -->
+  <rect x="415" y="126" width="250" height="52" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="540" y="157" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">Fixed documentation text</text>
+
+  <!-- Decision 2: Excerpts found -->
+  <rect x="85" y="246" width="220" height="52" rx="26" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="195" y="277" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Excerpts found?</text>
+
+  <!-- Step 2: Cited excerpts -->
+  <rect x="415" y="246" width="250" height="52" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="540" y="277" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">Cited excerpts</text>
+
+  <!-- Step 3: Refusal / no reply -->
+  <rect x="55" y="366" width="280" height="88" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="195" y="394" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">/ask: refusal naming</text>
+  <text x="195" y="415" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">the tickets channel</text>
+  <text x="195" y="436" font-size="15" font-weight="500" fill="#0f172a" text-anchor="middle">Forum: no reply</text>
+</svg>

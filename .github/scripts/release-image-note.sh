@@ -46,4 +46,4 @@ printf '\n## Image\n\n'
 printf -- '- `%s:%s`\n' "$image" "$version"
 # shellcheck disable=SC2016
 printf -- '- `%s@%s`\n' "$image" "$digest"
-printf '\nVerify the image before you use it: README, "Verifying a release".\n'
+printf '\nVerify the image before you use it: docs/verify-release.md.\n'

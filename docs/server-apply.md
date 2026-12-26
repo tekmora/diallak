@@ -60,7 +60,7 @@ diallak -server=apply=sha256:<64 hex digits>
 ```
 
 All three need the same environment as a normal start
-([README, "Run"](../README.md#run)) and exit when they are done. None opens the
+([Configuration](configuration.md)) and exit when they are done. None opens the
 gateway or registers a command. The definition they use is the one built into
 the binary ([`server/definition.go`](../server/definition.go)).
 
@@ -528,7 +528,7 @@ by hand.
    [Invites](server-definition.md#invites)), and commit it. The commands read
    the definition built into the binary, so run the steps after this one with
    a binary built from that commit or an image built from it
-   ([README, "Release"](../README.md#release)). A binary built before that
+   ([Releasing](releasing.md)). A binary built before that
    commit still reads an empty code. Until a binary built from that commit
    runs, a missing invite is treated as unrecorded and can be offered for
    creation again.
