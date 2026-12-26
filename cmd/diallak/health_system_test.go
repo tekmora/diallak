@@ -167,6 +167,7 @@ func handleWSConnection(
 	conn *websocket.Conn,
 	useZstd bool,
 	readyGate <-chan struct{},
+	identified chan<- struct{},
 	appID uint64,
 	wsURL string,
 ) {
@@ -190,6 +191,10 @@ func handleWSConnection(
 	if err := sendHelloAndReadIdentify(t, conn, send); err != nil {
 		return
 	}
+	select {
+	case identified <- struct{}{}:
+	default: // an earlier connection has signalled already
+	}
 
 	clientDone := make(chan struct{})
 	go handleClientFrames(conn, send, clientDone)
@@ -207,7 +212,7 @@ func handleWSConnection(
 	<-clientDone
 }
 
-func startFakeGateway(t *testing.T, readyGate <-chan struct{}, appID uint64) (*httptest.Server, string) {
+func startFakeGateway(t *testing.T, readyGate <-chan struct{}, identified chan<- struct{}, appID uint64) (*httptest.Server, string) {
 	t.Helper()
 	upgrader := websocket.Upgrader{
 		CheckOrigin: func(_ *http.Request) bool { return true },
@@ -225,7 +230,7 @@ func startFakeGateway(t *testing.T, readyGate <-chan struct{}, appID uint64) (*h
 			t.Errorf("ws upgrade: %v", err)
 			return
 		}
-		handleWSConnection(t, conn, useZstd, readyGate, appID, wsURL)
+		handleWSConnection(t, conn, useZstd, readyGate, identified, appID, wsURL)
 	})
 
 	srv := httptest.NewUnstartedServer(handler)
@@ -279,11 +284,15 @@ func startFakeREST(t *testing.T, appID uint64, wsURL string) *httptest.Server {
 	return srv
 }
 
-func setupFakeDiscord(t *testing.T, readyGate <-chan struct{}, appID uint64) {
+// setupFakeDiscord starts the fake gateway and REST server. The returned channel holds a value once
+// the gateway has read the bot's IDENTIFY: the bot then waits for READY.
+func setupFakeDiscord(t *testing.T, readyGate <-chan struct{}, appID uint64) <-chan struct{} {
 	t.Helper()
-	_, wsURL := startFakeGateway(t, readyGate, appID)
+	identified := make(chan struct{}, 1)
+	_, wsURL := startFakeGateway(t, readyGate, identified, appID)
 	restSrv := startFakeREST(t, appID, wsURL)
 	redirectDiscord(t, restSrv.URL)
+	return identified
 }
 
 func setupBotEnv(t *testing.T, appID, guildID uint64, healthAddr string) func(string) string {
@@ -386,10 +395,13 @@ func probeReadyzSingle(ctx context.Context, addr string) (int, error) {
 	return resp.StatusCode, nil
 }
 
-func assertRunReturns(t *testing.T, runErrCh <-chan error, timeout time.Duration) {
+func assertRunFailsWith(t *testing.T, runErrCh <-chan error, want string, timeout time.Duration) {
 	t.Helper()
 	select {
-	case <-runErrCh:
+	case err := <-runErrCh:
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("run returned %v, want an error containing %q", err, want)
+		}
 	case <-time.After(timeout):
 		t.Fatalf("run did not return within %v", timeout)
 	}
@@ -468,7 +480,7 @@ func TestRun_Positive_ReadyzFollowsTheGatewayOverTheRealEntry(t *testing.T) {
 func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing.T) {
 	healthAddr := allocateFreePort(t)
 	readyGate := make(chan struct{})
-	setupFakeDiscord(t, readyGate, testAppID)
+	identified := setupFakeDiscord(t, readyGate, testAppID)
 	getenv := setupBotEnv(t, testAppID, testGuildID, healthAddr)
 
 	runCtx, runCancel := context.WithCancel(context.Background())
@@ -481,6 +493,11 @@ func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing
 
 	if err := pollHealthz(runCtx, healthAddr, 10*time.Second); err != nil {
 		t.Fatalf("poll /healthz: %v", err)
+	}
+	select {
+	case <-identified:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the bot did not identify to the gateway within 10s")
 	}
 
 	const checks = 5
@@ -496,7 +513,8 @@ func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing
 	}
 
 	runCancel()
-	assertRunReturns(t, runErrCh, 10*time.Second)
+	// The bot has identified and never gets READY, so it is still opening the gateway.
+	assertRunFailsWith(t, runErrCh, "open gateway", 10*time.Second)
 	assertPortRefused(t, healthAddr, 2*time.Second)
 }
 
