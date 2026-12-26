@@ -386,10 +386,13 @@ func probeReadyzSingle(ctx context.Context, addr string) (int, error) {
 	return resp.StatusCode, nil
 }
 
-func assertRunReturns(t *testing.T, runErrCh <-chan error, timeout time.Duration) {
+func assertRunFailsWith(t *testing.T, runErrCh <-chan error, want string, timeout time.Duration) {
 	t.Helper()
 	select {
-	case <-runErrCh:
+	case err := <-runErrCh:
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("run returned %v, want an error containing %q", err, want)
+		}
 	case <-time.After(timeout):
 		t.Fatalf("run did not return within %v", timeout)
 	}
@@ -496,7 +499,8 @@ func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing
 	}
 
 	runCancel()
-	assertRunReturns(t, runErrCh, 10*time.Second)
+	// Without READY the bot is still opening the gateway when the context ends.
+	assertRunFailsWith(t, runErrCh, "open gateway", 10*time.Second)
 	assertPortRefused(t, healthAddr, 2*time.Second)
 }
 

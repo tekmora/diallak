@@ -246,7 +246,10 @@ func TestServer_Boundary_MaxHeaderBytesRefusedWithoutPanic(t *testing.T) {
 	defer func() {
 		cancel()
 		select {
-		case <-errCh:
+		case serveErr := <-errCh:
+			if serveErr != nil {
+				t.Errorf("Serve returned error on normal shutdown: %v", serveErr)
+			}
 		case <-time.After(5 * time.Second):
 		}
 	}()
@@ -290,7 +293,10 @@ func TestServer_Boundary_ReadHeaderTimeoutDropsIdleClient(t *testing.T) {
 	defer func() {
 		cancel()
 		select {
-		case <-errCh:
+		case serveErr := <-errCh:
+			if serveErr != nil {
+				t.Errorf("Serve returned error on normal shutdown: %v", serveErr)
+			}
 		case <-time.After(5 * time.Second):
 		}
 	}()
