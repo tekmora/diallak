@@ -20,10 +20,10 @@ of that one server.
 
 **Community:** [Discord](https://discord.gg/xrNmh56vb7)
 
-> **Status: built, not live.** The functions of version 1.0 are built and have
-> been tested against a fake Discord only. The supporter roles stay off until a
-> deployment switches them on. The live test and the switch from the bot that
-> runs today are still to come.
+> **Status: built, not live.** The functions of version 0.10 are built and have
+> been tested against a fake Discord only; the new channel layout is still
+> planned. The supporter roles stay off until a deployment switches them on. The
+> live test and the switch from the bot that runs today are still to come.
 > Scope: [product definition](docs/product.md). Versions:
 > [releases](https://github.com/tekmora/diallak/releases).
 
@@ -49,17 +49,17 @@ flowchart TD
   classDef input fill:#0b1020,stroke:#06b6d4,stroke-width:2px,color:#e2e8f0
   classDef step fill:#111a35,stroke:#3b82f6,stroke-width:2px,color:#e2e8f0
   classDef decide fill:#111a35,stroke:#8b5cf6,stroke-width:2px,color:#e2e8f0
-  Q["Question from /ask<br/>or an opted-in forum post"]:::input
+  Q["Question from<br/>/ask or an opted-in<br/>forum post"]:::input
   T{"Trigger table<br/>matches?"}:::decide
-  R["Fixed documentation text"]:::step
   E{"Excerpts<br/>found?"}:::decide
-  X["Cited excerpts"]:::step
-  N["/ask: refusal naming<br/>the tickets channel<br/>Forum: no reply"]:::step
+  R["Fixed documentation text"]:::step
+  N["/ask: refusal naming<br/>the tickets channel.<br/>Forum: no reply"]:::step
+  X["Cited<br/>excerpts"]:::step
   Q --> T
-  T -->|yes| R
   T -->|no| E
-  E -->|yes| X
+  T -->|yes| R
   E -->|no| N
+  E -->|yes| X
 ```
 <!-- markdownlint-enable MD013 -->
 
@@ -106,9 +106,9 @@ Running the bot needs a Discord application: see
 ## The name
 
 The bot is called **Diallak** (dee-AHL-lak), from Greek *diallaktes*, the
-impartial mediator. Tekmora (tek-MOH-ra), the family the name belongs to, comes
-from Greek *tekmerion*, "decisive proof". The repository was first named
-`discord-bot`; its old address redirects.
+impartial mediator. Tekmora (TEK-mo-ra), the family the name belongs to, comes
+from Greek *tekmor*, a set goal and the sign that shows the way to it. The
+repository was first named `discord-bot`; its old address redirects.
 
 ## Contribute
 

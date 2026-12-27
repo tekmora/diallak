@@ -36,7 +36,8 @@ paraphrase: 2/12 hits
 
 Diallak is built for one server, the
 [Lusoris Discord hub](https://discord.gg/xrNmh56vb7). The functions of version
-1.0 are built and tested against a fake Discord only; the bot is not live yet.
+0.10 are built and tested against a fake Discord only, and the new channel layout
+is still planned; the bot is not live yet.
 
 Running the bot against Discord requires three parts:
 

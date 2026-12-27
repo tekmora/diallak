@@ -3,9 +3,9 @@
 The full scope of version 0.10, what stays out and the replan of 2026-11-19 are
 in the [product definition](product.md).
 
-## What 1.0 adds, and what comes after
+## What 0.10 adds, and what comes after
 
-- **Thanks to supporters (1.0):** a cosmetic role from the funding platforms
+- **Thanks to supporters (0.10):** a cosmetic role from the funding platforms
   and a public credit in plain text
   ([issue 196](https://github.com/tekmora/diallak/issues/196)). The credit is
   on a page the operator keeps outside the repository, names only with the
@@ -13,10 +13,10 @@ in the [product definition](product.md).
   ([issue 125](https://github.com/tekmora/diallak/issues/125)). Nothing is
   sold: the perks are a thank-you only, there is no priority support, and
   early builds are announced to everybody.
-- **Wishes and polls (after 1.0):** they belong to a shared core the projects
+- **Wishes and polls (after 0.10):** they belong to a shared core the projects
   plan to use from every channel, and the bot will be its Discord adapter. The
-  core does not exist yet; wishes and polls ship in the first 1.x minor release
-  after it does.
+  core does not exist yet; wishes and polls ship in the first minor release after
+  it does.
 - **Tickets** stay with the operator: the bot does not read the ticket threads.
 
 ## Decisions so far

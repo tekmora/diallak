@@ -33,9 +33,9 @@ go test -v ./internal/eval -run TestSnatchArrEval
 
 </div>
 
-**Status: built, not live.** The functions of version 1.0 are built and tested
-against a fake Discord only, and the supporter roles stay off until a deployment
-switches them on; see the
+**Status: built, not live.** The functions of version 0.10 are built and tested
+against a fake Discord only; the new channel layout is still planned. The
+supporter roles stay off until a deployment switches them on; see the
 [product definition](product.md) and the [roadmap](roadmap.md).
 
 ## Start here
@@ -44,8 +44,8 @@ switches them on; see the
 
 1. **[Run the evaluation](getting-started.md)** locally in about one second with
    Go alone and no Discord token.
-2. **[Read the scope](product.md)** to see what version 1 builds and what stays
-   out.
+2. **[Read the scope](product.md)** to see what version 0.10 contains and what
+   stays out.
 3. **[Configure the bot](configuration.md)** with its required variables, secret
    files and documentation directory.
 4. **[Deploy and verify](hosting.md)** the signed container image and follow the
