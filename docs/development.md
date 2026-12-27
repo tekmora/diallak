@@ -19,8 +19,11 @@ instructions live in [`AGENTS.md`](../AGENTS.md); the other agent files are
 compiled from it.
 
 Dependency updates come from Renovate as pull requests
-([`renovate.json`](../renovate.json)): Go modules, the actions in the workflows
-and the images in the `Dockerfile`. A release is proposed three days after it
-was published, every action stays pinned to a commit, and nothing merges on
-its own. The generated devcontainer files are left out, because the audit
-refuses an edit to them.
+([`renovate.json`](../renovate.json)): Go modules, the actions and the Python
+version in the workflows, the Python packages of this site and the images in the
+`Dockerfile`. The shared preset
+[`plurano/horistes`](https://github.com/plurano/horistes) sets the rules. Most
+releases are proposed three days after they were published. The bot merges minor
+and patch updates once the checks pass. A person merges major updates and most
+digest updates. Every action stays pinned to a commit. The generated
+devcontainer files are left out, because the audit refuses an edit to them.
