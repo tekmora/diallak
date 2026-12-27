@@ -30,8 +30,8 @@ in the [product definition](product.md).
 | Model path | Built and off: the guardrail policy, the receipt and the embeddings ([ADR-0013](adr/0013-guardrail-policy-and-receipt.md), [ADR-0022](adr/0022-embeddings-for-paraphrased-questions.md)) stay in the code, unused in version 1 |
 | Discord application | The existing bot application and its token are reused |
 | Community questions | GitHub Discussions for searchable answers, the hub for live chat; the bot links them |
-| Moderation | The bot filters spam and obvious abuse; people decide unclear cases |
-| Compliance | Discord's developer terms and policy, GDPR, and the transparency duty of EU AI Act Art. 50; the provider-or-deployer role assessment is written before launch |
+| Moderation | The platform's AutoMod filters spam and obvious abuse, people decide unclear cases, and the bot does not read messages for moderation ([ADR-0005](adr/0005-moderation-and-escalation.md)) |
+| Compliance | Discord's developer terms and policy, GDPR, and the transparency duty of EU AI Act Art. 50; the role under that act is assessed in [ADR-0006](adr/0006-ai-act-role.md) |
 <!-- markdownlint-enable MD013 -->
 
 The target state of the server itself, its roles, channels and permissions, is

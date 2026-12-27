@@ -49,10 +49,10 @@ Rule answers, excerpt answers and refusals name the tickets channel;
 `DIALLAK_TICKETS_CHANNEL` sets its wording.
 
 [Configuration](configuration.md) lists every variable with its default and
-range: the main table for the required ones,
-[Optional settings](configuration.md#optional-settings) for the rest. A
-variable that is missing or out of range stops the start with a message that
-names it.
+range: the main table holds the required ones and the main switches,
+[Optional settings](configuration.md#optional-settings) the rest. A required
+variable that is missing, or any that is out of range, stops the start with a
+message that names it.
 
 - **Credentials are files.** `DIALLAK_TOKEN_FILE` and, when the model endpoint
   needs one, `DIALLAK_MODEL_KEY_FILE` name files of at most 4096 bytes that the

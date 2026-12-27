@@ -91,7 +91,7 @@ exclude_docs: |
   /requirements.in
   /requirements.txt
   /adr/0000-template.md
-  # Drafts: filled for review, not published to members yet.
+  # Drafts that stay off the site until the public launch.
   /compliance/imprint.md
   /compliance/privacy-notice.md
 
