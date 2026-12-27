@@ -3,35 +3,27 @@
 
 # Diallak
 
-<p>
-  <!-- 1 release -->
-  <a href="https://github.com/tekmora/diallak/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/tekmora/diallak?style=for-the-badge&labelColor=111a35"></a>
-  <!-- 2 CI and security -->
-  <a href="https://github.com/tekmora/diallak/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tekmora/diallak/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=111a35"></a>
-  <a href="https://github.com/tekmora/diallak/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/tekmora/diallak/security.yml?branch=main&label=Security&style=for-the-badge&labelColor=111a35"></a>
-  <!-- 3 standards -->
-  <a href="AGENTS.md"><img alt="Standards: HISS adopted" src="https://img.shields.io/badge/standards-HISS_adopted-06b6d4?style=for-the-badge&labelColor=111a35"></a>
-  <!-- 4 licence -->
-  <a href="LICENSE"><img alt="Licence: EUPL-1.2" src="https://img.shields.io/badge/licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35"></a>
-  <!-- 5 community -->
-  <a href="https://discord.gg/xrNmh56vb7"><img alt="Community: Discord hub" src="https://img.shields.io/badge/community-Discord_hub-8b5cf6?style=for-the-badge&labelColor=111a35"></a>
-</p>
+Diallak is the Discord bot of the Lusoris community hub.
+It answers questions from project documentation, without an AI model.
 
-**The community bot of the Lusoris Discord hub. Answers from project documentation, without an AI model.**
+[![Latest release](https://img.shields.io/github/v/release/tekmora/diallak?style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/tekmora/diallak/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/actions/workflows/ci.yml)
+[![Licence: EUPL-1.2](https://img.shields.io/badge/licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](LICENSE)
 
 [Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
 
 </div>
 <!-- markdownlint-enable MD013 MD033 MD041 -->
 
-Diallak is a Discord bot written in Go with disgo for one server, the Lusoris
-Discord hub. It serves the members, moderators and operator of that server.
+It is written in Go with disgo and serves the members, moderators and operator
+of that one server.
 
 **Community:** [Discord](https://discord.gg/xrNmh56vb7)
 
-> **Status: built, not live.** The functions of version 1.0 except the
-> supporter roles are built and have been tested against a fake Discord only;
-> the live test and the switch from the bot that runs today are still to come.
+> **Status: built, not live.** The functions of version 1.0 are built and have
+> been tested against a fake Discord only. The supporter roles stay off until a
+> deployment switches them on. The live test and the switch from the bot that
+> runs today are still to come.
 > Scope: [product definition](docs/product.md). Versions:
 > [releases](https://github.com/tekmora/diallak/releases).
 
@@ -40,13 +32,13 @@ Discord hub. It serves the members, moderators and operator of that server.
 - **Answers from the docs:** `/ask` and opted-in forum posts reply from rules
   or cited excerpts, without a model ([rule answers](docs/rule-answers.md)).
 - **Bug reports:** `/bug` returns a prefilled GitHub issue link for the member
-  to submit ([ADR-0001](docs/adr/0001-architecture-and-boundaries.md)).
+  to submit ([design record](docs/adr/0001-architecture-and-boundaries.md)).
 - **Areas:** `/areas` lets members pick interest, language and notification
-  roles ([ADR-0011](docs/adr/0011-area-roles-from-member-choice.md)).
+  roles ([design record](docs/adr/0011-area-roles-from-member-choice.md)).
 - **Moderation:** moderators act with `Remove message` and `/timeout`, with a
   90-day trail ([moderator guide](docs/moderator-guide.md)).
 - **News and discussions:** posts releases and advisories at once, daily area
-  digests and new discussions ([ADR-0019](docs/adr/0019-news-posts.md)).
+  digests and new discussions ([design record](docs/adr/0019-news-posts.md)).
 
 ## How an answer is made
 
@@ -137,9 +129,17 @@ first.
 Code: [EUPL-1.2](LICENSE). Documentation text, which is this file and everything
 under [`docs/`](docs/): [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
 Fonts under [`docs/assets/fonts/`](docs/assets/fonts/) are
-[OFL-1.1](LICENSES/OFL-1.1.txt).
+[OFL-1.1](LICENSES/OFL-1.1.txt); the stylesheet and the build requirements under
+`docs/` are EUPL-1.2, like the code.
 [`REUSE.toml`](REUSE.toml) states the licence of every path, and `reuse lint`
 checks it.
+
+## Checks and community
+
+<!-- markdownlint-disable MD013 -->
+[![Security](https://img.shields.io/github/actions/workflow/status/tekmora/diallak/security.yml?branch=main&label=Security&style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/actions/workflows/security.yml)
+[![Community: Discord hub](https://img.shields.io/badge/community-Discord_hub-8b5cf6?style=for-the-badge&labelColor=111a35)](https://discord.gg/xrNmh56vb7)
+<!-- markdownlint-enable MD013 -->
 
 ## Governance
 

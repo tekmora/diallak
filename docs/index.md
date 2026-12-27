@@ -33,8 +33,9 @@ go test -v ./internal/eval -run TestSnatchArrEval
 
 </div>
 
-**Status: built, not live.** The functions of version 1.0 except supporter
-roles are built and tested against a fake Discord only; see the
+**Status: built, not live.** The functions of version 1.0 are built and tested
+against a fake Discord only, and the supporter roles stay off until a deployment
+switches them on; see the
 [product definition](product.md) and the [roadmap](roadmap.md).
 
 ## Start here

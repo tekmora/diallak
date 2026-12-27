@@ -7,7 +7,8 @@ files and unpublished pages with relative paths. The site does not hold those
 files. This hook rewrites such a link to the file's address on the forge when
 the file exists, and a link to a directory to that directory's page when it has
 one. A link whose target does not exist stays as it is, so `mkdocs build
---strict` still refuses it.
+--strict` still refuses it. So does a picture the site does not hold: a forge
+address would make every reader's browser call another host.
 """
 
 import posixpath
@@ -58,11 +59,10 @@ class _Links(Treeprocessor):
         self.state = state
 
     def run(self, root):
-        for tag, attribute in (("a", "href"), ("img", "src")):
-            for element in root.iter(tag):
-                link = element.get(attribute)
-                if link:
-                    element.set(attribute, self.state.rewrite(link))
+        for element in root.iter("a"):
+            link = element.get("href")
+            if link:
+                element.set("href", self.state.rewrite(link))
 
 
 class _State(Extension):
@@ -110,3 +110,23 @@ def on_page_markdown(markdown, page, config, files):  # pylint: disable=unused-a
     state.page = page.file.src_uri
     state.published = frozenset(f.src_uri for f in files if not f.inclusion.is_excluded())
     return markdown
+
+
+# The theme's script asks api.github.com for stars and forks of the repository
+# when it finds this marker, so every reader's browser would call another host.
+_REPOSITORY_FACTS = ' data-md-component="source"'
+
+
+def without_repository_facts(html):
+    """Return the page without the marker; the repository link itself stays."""
+    return html.replace(_REPOSITORY_FACTS, "")
+
+
+def on_post_page(output, page, config):  # pylint: disable=unused-argument
+    """Keep every built page free of requests to another host."""
+    return without_repository_facts(output)
+
+
+def on_post_template(output_content, template_name, config):  # pylint: disable=unused-argument
+    """Do the same for pages without Markdown, such as the 404 page."""
+    return without_repository_facts(output_content)
