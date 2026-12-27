@@ -1,7 +1,8 @@
 # Compliance documents
 
-These are working drafts. None of them is published to members yet, and none is
-legal advice. The operator reviews each one before it is used.
+These are working drafts. The site shows them for review; none is in force yet,
+and none is legal advice. The operator reviews each one before it is used. The
+imprint and the privacy notice stay off the site until the public launch.
 
 <!-- markdownlint-disable MD013 -->
 | Document | What it is | State |

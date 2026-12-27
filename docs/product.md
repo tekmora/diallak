@@ -5,8 +5,8 @@ contains, and what stays out. Milestones on the forge follow this page; when
 the scope changes, this page changes in the same pull request.
 
 Version 1, every release up to and including 1.0.0, carries no AI model: the
-bot answers with excerpts from the documentation, and by rules once the
-trigger table is built
+bot answers with excerpts from the documentation, and by the rules of a
+trigger table
 ([ADR-0028](adr/0028-version-1-answers-without-a-model.md),
 [#251](https://github.com/tekmora/diallak/issues/251)). The plan of
 2026-11-19 that led there is under [The replan](#the-replan-of-2026-11-19).
@@ -39,7 +39,7 @@ decides it and its state in
 | Function | What a member or moderator sees | Record | State |
 | :--- | :--- | :--- | :--- |
 | Answers from the docs | `/ask` replies with cited excerpts, visible to the asker only and labelled as automated; when no source matches, it gives a refusal | [ADR-0003](adr/0003-answer-pipeline.md) | built |
-| Rule-based answers | A common question gets the fixed answer of a trigger table, taken from the project's documentation, before any excerpt; every answer and every refusal names the `tickets` channel | [ADR-0028](adr/0028-version-1-answers-without-a-model.md) | planned ([#251](https://github.com/tekmora/diallak/issues/251)) |
+| Rule-based answers | A common question gets the fixed answer of a trigger table, taken from the project's documentation, before any excerpt; every answer and every refusal names the `tickets` channel | [ADR-0028](adr/0028-version-1-answers-without-a-model.md) | built ([#251](https://github.com/tekmora/diallak/issues/251)) |
 | First answer in the support forum | A new post that carries the tag "Automated answer" gets a public first reply with excerpts; when no source matches, the bot posts nothing | [ADR-0009](adr/0009-support-forum-first-answer.md), [ADR-0020](adr/0020-forum-answers-only-opted-in-posts.md) | built |
 | Bug report link | `/bug` answers with a link that opens a filled-in new issue; the member submits it under their own account | [ADR-0001](adr/0001-architecture-and-boundaries.md) | built |
 | Area roles | `/areas` gives and takes interest, language and notification roles | [ADR-0011](adr/0011-area-roles-from-member-choice.md) | built |

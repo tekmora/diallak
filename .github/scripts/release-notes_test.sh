@@ -52,7 +52,7 @@ digest=sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 want=$(printf '%s\n' '' '## Image' '' \
   '- `ghcr.io/example/app:0.1.0`' \
   "- \`ghcr.io/example/app@$digest\`" '' \
-  'Verify the image before you use it: README, "Verifying a release".')
+  'Verify the image before you use it: docs/verify-release.md.')
 got=$(sh "$note" ghcr.io/example/app 0.1.0 "$digest") ||
   fail "image note exits non-zero"
 [ "$got" = "$want" ] || fail "image note prints the wrong block"

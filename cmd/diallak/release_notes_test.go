@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// The README and the hosting note send a deployment to the release page for the digest to pin.
+// The documentation of releases and hosting sends a deployment to the release page for the digest to pin.
 // The release workflow writes it there: it appends the image block to the notes, with the digest
 // the image job reports, and rewrites the notes of a release that already exists, because a
 // rebuild has a new digest. This test keeps those three parts in the publish step.

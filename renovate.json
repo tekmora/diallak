@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
-    "github>plurano/horistes: the family preset holds the shared values (recommended base, sign-off, three days of waiting after a release, no merge by the bot); this file keeps only what is this repository's own.",
+    "github>plurano/horistes: the family preset holds the shared values (recommended base, sign-off, three days of waiting after a release, minor and patch updates merged by the bot on green checks); this file keeps only what is this repository's own.",
     "helpers:pinGitHubActionDigests: every action stays pinned to a commit, with the version in the comment beside it."
   ],
   "extends": [

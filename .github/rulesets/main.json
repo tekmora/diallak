@@ -67,6 +67,9 @@
             "context": "verify-all (make verify-all)"
           },
           {
+            "context": "Docs site build"
+          },
+          {
             "context": "description (template sections)"
           },
           {

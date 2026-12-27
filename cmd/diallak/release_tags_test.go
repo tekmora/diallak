@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// The README and the hosting note say that the image has no floating "latest" tag, so that a
+// The pages on releasing and hosting say that the image has no floating "latest" tag, so that a
 // deployment pins what it runs. The action that computes the image tags adds "latest" to every
 // version tag unless its flavor says otherwise. This test keeps that setting in the workflow.
 func TestReleaseImageWorkflow_Negative_NoLatestTag(t *testing.T) {

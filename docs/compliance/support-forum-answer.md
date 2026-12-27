@@ -4,7 +4,7 @@ The first answer in the support forum is built and off by default.
 [ADR-0009](../adr/0009-support-forum-first-answer.md) is its accepted record,
 as amended by [ADR-0020](../adr/0020-forum-answers-only-opted-in-posts.md).
 A deployment switches it on by setting `DIALLAK_FORUM_CHANNEL_ID` and
-`DIALLAK_FORUM_OPT_IN_TAG_ID` together ([README](../../README.md), "Run").
+`DIALLAK_FORUM_OPT_IN_TAG_ID` together ([Configuration](../configuration.md)).
 It is not legal advice; [Legal research](legal-research.md), points 7 to 9,
 has the findings on these entries.
 

@@ -17,8 +17,8 @@ a failure is fixed in a patch release and that point is run again.
 
 - **The image.** The released image the deployment runs, by tag and digest.
 - **Settings.** Each function that is off without its settings needs them set
-  in the deployment (README, "Run"). Credentials stay in the deployment's
-  secret store and never appear in a result.
+  in the deployment ([configuration](configuration.md)). Credentials stay in
+  the deployment's secret store and never appear in a result.
 
 <!-- markdownlint-disable MD013 -->
 | Function | Settings it needs | Off without them |
