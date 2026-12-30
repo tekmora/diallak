@@ -1,0 +1,2 @@
+type: fixed
+title: The CI audit steps read the shared Renovate preset with the forge token, so an anonymous rate limit no longer fails a build at random
