@@ -9,34 +9,35 @@ hide:
 
 <div class="vx-hero__intro" markdown>
 
-# Diallak
+# Ask a question in Discord
 
-Diallak is the community bot of the
-[Lusoris Discord hub](https://discord.gg/xrNmh56vb7), written in Go with disgo.
-It serves that one server only and answers from the projects' documentation
-without an AI model.
+Diallak searches the documentation for projects in the
+[Lusoris Discord hub](https://discord.gg/xrNmh56vb7). Each answer points back
+to its source. You can try the search locally without a bot token or an AI model.
 
-[Try it](getting-started.md){ .md-button .md-button--primary }
-[What it does](product.md){ .md-button }
+[Run the evaluation](getting-started.md#run-the-evaluation){ .md-button .md-button--primary }
+[How answers work](rule-answers.md){ .md-button }
 
 </div>
 
-<div class="vx-hero__command" markdown>
+<div class="vx-hero__art" markdown>
 
-Run the retrieval evaluation without a Discord token
-
-```bash
-go test -v ./internal/eval -run TestSnatchArrEval
-```
+![Diallak's harbour information booth](assets/brand/hero.png)
 
 </div>
 
 </div>
 
-**Status: built, not live.** The functions of version 0.10 are built and tested
-against a fake Discord only; the new channel layout is still planned. The
-supporter roles stay off until a deployment switches them on; see the
-[product definition](product.md) and the [roadmap](roadmap.md).
+**Run the container.** Copy the image digest from the
+[latest stable release](https://github.com/tekmora/diallak/releases/latest),
+[verify the image](verify-release.md) and follow the
+[hosting guide](hosting.md). The two SBOM files list the software in the
+Linux images for AMD64 and ARM64. [Release history](https://github.com/tekmora/diallak/releases)
+includes preview builds.
+
+The [0.10 roadmap](roadmap.md) covers work beyond those releases. Testing
+has used a simulated Discord server. The [live trial](live-test.md) and
+channel migration are still ahead. Supporter roles stay off by default.
 
 ## Start here
 

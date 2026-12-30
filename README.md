@@ -3,29 +3,36 @@
 
 # Diallak
 
-Diallak is the Discord bot of the Lusoris community hub.
-It answers questions from project documentation, without an AI model.
+Diallak answers questions in the Lusoris Discord with links to the project documentation it used.
 
 [![Latest release](https://img.shields.io/github/v/release/tekmora/diallak?style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/tekmora/diallak/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/actions/workflows/ci.yml)
 [![Licence: EUPL-1.2](https://img.shields.io/badge/licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](LICENSE)
 
-[Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/brand/readme-phone.png">
+  <img src="docs/assets/brand/readme.png" width="100%" alt="Diallak. A harbour information booth with an open book and a service bell.">
+</picture>
+
+[Try it locally](#try-it) | [Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
 
 </div>
 <!-- markdownlint-enable MD013 MD033 MD041 -->
 
-It is written in Go with disgo and serves the members, moderators and operator
-of that one server.
+Try the [SnatchArr evaluation](docs/getting-started.md) without a Discord
+token. The bot uses [Go](https://go.dev/) and [disgo](https://github.com/disgoorg/disgo)
+to find answers in a local index. It runs without an AI model.
 
-**Community:** [Discord](https://discord.gg/xrNmh56vb7)
+**Run the container.** Copy the image digest from the
+[latest stable release](https://github.com/tekmora/diallak/releases/latest),
+[verify the image](docs/verify-release.md) and follow the
+[hosting guide](docs/hosting.md). The two SBOM files list the software in the
+Linux images for AMD64 and ARM64. [Release history](https://github.com/tekmora/diallak/releases)
+includes preview builds.
 
-> **Status: built, not live.** The functions of version 0.10 are built and have
-> been tested against a fake Discord only; the new channel layout is still
-> planned. The supporter roles stay off until a deployment switches them on. The
-> live test and the switch from the bot that runs today are still to come.
-> Scope: [product definition](docs/product.md). Versions:
-> [releases](https://github.com/tekmora/diallak/releases).
+The [0.10 roadmap](docs/roadmap.md) covers work beyond those releases. Testing
+has used a simulated Discord server. The [live trial](docs/live-test.md) and
+channel migration are still ahead. Supporter roles stay off by default.
 
 ## What it does
 

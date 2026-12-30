@@ -13,6 +13,8 @@ strict: true
 
 theme:
   name: material
+  logo: assets/brand/logo.png
+  favicon: assets/brand/logo.png
   # Colours and fonts come from docs/stylesheets/site.css: `custom` hands the
   # colours to it, and `font: false` stops the font download from Google Fonts.
   palette:
@@ -33,7 +35,6 @@ theme:
   font: false
   features:
     - navigation.instant
-    - navigation.tracking
     - navigation.tabs
     - navigation.sections
     - navigation.top
