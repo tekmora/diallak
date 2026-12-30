@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -12,6 +13,9 @@ const (
 	auditCommand = "praetorctl audit"
 	gateCommand  = "make verify-all"
 )
+
+// The audit runs directly, through the pinned engine wrapper, or as a make target.
+var auditRun = regexp.MustCompile(`\b(?:praetorctl|standardsctl|engine\.sh)[ \t]+audit\b|\bmake[ \t](?:[^;&|\n]*[ \t])?(?:audit|verify-all)\b`)
 
 type workflowLine struct {
 	number int
@@ -39,8 +43,8 @@ func workflowTokenEntry(text string) bool {
 	key, value, _ := strings.Cut(text, ":")
 	switch strings.TrimSpace(key) {
 	case "GITHUB_TOKEN", "GH_TOKEN":
-		value = strings.TrimSpace(value)
-		return value == "${{ github.token }}" || value == "${{ secrets.GITHUB_TOKEN }}"
+		value = strings.Trim(strings.ReplaceAll(value, " ", ""), `"'`)
+		return value == "${{github.token}}" || value == "${{secrets.GITHUB_TOKEN}}"
 	}
 	return false
 }
@@ -50,6 +54,8 @@ func workflowStepAudit(step []workflowLine) (runsAudit, hasToken bool) {
 	fieldIndent := step[0].indent + len("- ")
 	var field string
 	envIndent := -1
+	separator := "\n"
+	var script strings.Builder
 	for i := 0; i < len(step); i++ {
 		line := step[i]
 		text := line.text
@@ -61,14 +67,18 @@ func workflowStepAudit(step []workflowLine) (runsAudit, hasToken bool) {
 		}
 		switch field {
 		case "run":
-			runsAudit = runsAudit || strings.Contains(text, auditCommand) || strings.Contains(text, gateCommand)
+			// A folded block joins its lines into one command.
+			if strings.HasPrefix(strings.TrimSpace(text), ">") {
+				separator = " "
+			}
+			script.WriteString(text + separator)
 		case "env":
 			if line.indent == envIndent && workflowTokenEntry(text) {
 				hasToken = true
 			}
 		}
 	}
-	return runsAudit, hasToken
+	return auditRun.MatchString(script.String()), hasToken
 }
 
 func workflowAuditStepsWithoutToken(fileText string) (withoutToken []int, auditSteps int) {
@@ -157,6 +167,17 @@ func TestWorkflowAuditStepsWithoutToken(t *testing.T) {
 		{"name only", "  - name: " + gateCommand + "\n    run: echo ok", nil, 0},
 		{"outside env", audit + "    with:\n      " + token, []int{2}, 1},
 		{"nested text", audit + env + "      NOTE: |\n        " + token, []int{2}, 1},
+		{"other binary", "  - run: standardsctl audit", []int{2}, 1},
+		{"engine wrapper", "  - run: sh .config/lefthook/engine.sh audit", []int{2}, 1},
+		{"make audit", "  - run: make audit", []int{2}, 1},
+		{"make option", "  - run: make --silent verify-all", []int{2}, 1},
+		{"folded gate", "  - run: >-\n      make\n      verify-all", []int{2}, 1},
+		{"other make target", "  - run: make verify-lints && echo audit", nil, 0},
+		{"separate lines", "  - run: |\n      make build\n      echo audit", nil, 0},
+		{"quoted token", audit + env + "      GITHUB_TOKEN: \"${{github.token}}\"", nil, 1},
+		{"single-quoted token", audit + env + "      GH_TOKEN: '${{ github.token }}'", nil, 1},
+		{"next step", audit + "  - run: echo ok\n" + env + "      " + token, []int{2}, 1},
+		{"two jobs", audit + "  other:\n    steps:\n    - run: " + auditCommand, []int{2, 5}, 2},
 		{"two steps", audit + "  - run: |\n      " + gateCommand, []int{2, 3}, 2},
 	}
 	for i := 0; i < len(cases); i++ {
