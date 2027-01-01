@@ -637,17 +637,7 @@ func verifyHealthEndpointClosed(t *testing.T, client *http.Client, addr string) 
 }
 
 func TestRun_Positive_HealthEndpointServesAndReportsReady(t *testing.T) {
-	ctx := context.Background()
-	// Allocate free ephemeral port
-	var lc net.ListenConfig
-	probeLn, err := lc.Listen(ctx, "tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("listen: %v", err)
-	}
-	addr := probeLn.Addr().String()
-	if closeErr := probeLn.Close(); closeErr != nil {
-		t.Fatalf("close probe listener: %v", closeErr)
-	}
+	addr, listen := holdHealthListener(t)
 
 	tokenPath := writeSecret(t, "token", "distinctive-token-xyz")
 	corpusPath := setupTestCorpus(t)
@@ -662,6 +652,7 @@ func TestRun_Positive_HealthEndpointServesAndReportsReady(t *testing.T) {
 	var readyChecked bool
 
 	deps := dependencies{
+		listenHealth: listen,
 		registerCommands: func(_ context.Context, _ string, _ uint64, _ int) error {
 			return errors.New("registerCommands should not be called")
 		},
@@ -685,7 +676,7 @@ func TestRun_Positive_HealthEndpointServesAndReportsReady(t *testing.T) {
 	}
 
 	var out bytes.Buffer
-	err = run(context.Background(), nil, func(k string) string { return envMap[k] }, &out, deps)
+	err := run(context.Background(), nil, func(k string) string { return envMap[k] }, &out, deps)
 	if err != nil {
 		t.Fatalf("run = %v, want nil", err)
 	}
@@ -720,6 +711,7 @@ func TestRun_Negative_HealthAddrAlreadyInUse(t *testing.T) {
 
 	var discordCalled bool
 	deps := dependencies{
+		listenHealth:     health.Listen,
 		registerCommands: func(_ context.Context, _ string, _ uint64, _ int) error { return nil },
 		runDiscord: func(_ context.Context, _ discord.BotConfig) error {
 			discordCalled = true
@@ -1236,15 +1228,7 @@ func verifyHealthEndpointReportsModelState(t *testing.T, status int, want string
 	}))
 	defer server.Close()
 
-	var lc net.ListenConfig
-	probeLn, err := lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("listen: %v", err)
-	}
-	addr := probeLn.Addr().String()
-	if closeErr := probeLn.Close(); closeErr != nil {
-		t.Fatalf("close probe listener: %v", closeErr)
-	}
+	addr, listen := holdHealthListener(t)
 
 	envMap := map[string]string{
 		config.EnvTokenFile:    writeSecret(t, "token", "distinctive-token-xyz"),
@@ -1257,6 +1241,7 @@ func verifyHealthEndpointReportsModelState(t *testing.T, status int, want string
 	}
 	var got string
 	deps := dependencies{
+		listenHealth:     listen,
 		registerCommands: func(_ context.Context, _ string, _ uint64, _ int) error { return nil },
 		runDiscord: func(ctx context.Context, _ discord.BotConfig) error {
 			var fetchErr error

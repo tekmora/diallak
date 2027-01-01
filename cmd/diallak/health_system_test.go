@@ -25,6 +25,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 
 	"github.com/tekmora/diallak/internal/config"
+	"github.com/tekmora/diallak/internal/health"
 )
 
 const (
@@ -60,18 +61,74 @@ func redirectDiscord(t *testing.T, fakeURL string) {
 	t.Cleanup(func() { http.DefaultTransport = orig })
 }
 
-func allocateFreePort(t *testing.T) string {
+// holdHealthListener binds a free port on 127.0.0.1 and keeps it bound. It returns the address and the
+// listenHealth dependency that hands the bound listener to run. A test that frees the port before run binds
+// it can lose the port to a fake server in another package's test process.
+func holdHealthListener(t *testing.T) (string, func(context.Context, string) (net.Listener, error)) {
 	t.Helper()
-	var lc net.ListenConfig
-	ln, err := lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
+	ln, err := health.Listen(context.Background(), "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("listen ephemeral: %v", err)
+		t.Fatalf("hold a health port: %v", err)
 	}
-	addr := ln.Addr().String()
-	if closeErr := ln.Close(); closeErr != nil {
-		t.Fatalf("close ephemeral: %v", closeErr)
+	t.Cleanup(func() {
+		// run closes the listener it was handed.
+		if closeErr := ln.Close(); closeErr != nil && !errors.Is(closeErr, net.ErrClosed) {
+			t.Errorf("close the held health port: %v", closeErr)
+		}
+	})
+	held := ln.Addr().String()
+	return held, func(_ context.Context, addr string) (net.Listener, error) {
+		if addr != held {
+			return nil, fmt.Errorf("listen %s: the test holds %s", addr, held)
+		}
+		return ln, nil
 	}
-	return addr
+}
+
+func TestHoldHealthListener_Positive_HandsOverTheBoundListener(t *testing.T) {
+	addr, listen := holdHealthListener(t)
+	ln, err := listen(context.Background(), addr)
+	if err != nil {
+		t.Fatalf("listen = %v, want the held listener", err)
+	}
+	if got := ln.Addr().String(); got != addr {
+		t.Errorf("listener address = %s, want %s", got, addr)
+	}
+}
+
+func TestHoldHealthListener_Negative_RefusesAnotherAddress(t *testing.T) {
+	_, listen := holdHealthListener(t)
+	if _, err := listen(context.Background(), "127.0.0.1:1"); err == nil {
+		t.Fatal("listen on an address the test does not hold succeeded, want an error")
+	}
+}
+
+func TestHoldHealthListener_Boundary_NobodyTakesThePortBeforeRun(t *testing.T) {
+	addr, _ := holdHealthListener(t)
+	ln, err := health.Listen(context.Background(), addr)
+	if err == nil {
+		if closeErr := ln.Close(); closeErr != nil {
+			t.Errorf("close the second listener: %v", closeErr)
+		}
+		t.Fatalf("a second listener took %s before run got it", addr)
+	}
+}
+
+func TestInitHealth_Negative_AddressWithoutAListenFunctionIsAnError(t *testing.T) {
+	hh, err := initHealth(context.Background(), "127.0.0.1:0", nil)
+	if err == nil || !strings.Contains(err.Error(), config.EnvHealthAddr) {
+		t.Fatalf("initHealth = %v, want an error that names %s", err, config.EnvHealthAddr)
+	}
+	if hh != nil {
+		t.Errorf("initHealth returned a harness next to the error")
+	}
+}
+
+func TestInitHealth_Boundary_NoAddressNeedsNoListenFunction(t *testing.T) {
+	hh, err := initHealth(context.Background(), "", nil)
+	if err != nil || hh != nil {
+		t.Fatalf("initHealth = %v, %v, want no harness and no error", hh, err)
+	}
 }
 
 func createWSSender(conn *websocket.Conn, useZstd bool) (func([]byte) error, func() error, error) {
@@ -442,7 +499,9 @@ func assertPortRefused(t *testing.T, addr string, timeout time.Duration) {
 }
 
 func TestRun_Positive_ReadyzFollowsTheGatewayOverTheRealEntry(t *testing.T) {
-	healthAddr := allocateFreePort(t)
+	deps := defaultDependencies()
+	healthAddr, listen := holdHealthListener(t)
+	deps.listenHealth = listen
 	readyGate := make(chan struct{})
 	setupFakeDiscord(t, readyGate, testAppID)
 	getenv := setupBotEnv(t, testAppID, testGuildID, healthAddr)
@@ -452,7 +511,7 @@ func TestRun_Positive_ReadyzFollowsTheGatewayOverTheRealEntry(t *testing.T) {
 
 	runErrCh := make(chan error, 1)
 	go func() {
-		runErrCh <- run(runCtx, nil, getenv, io.Discard, defaultDependencies())
+		runErrCh <- run(runCtx, nil, getenv, io.Discard, deps)
 	}()
 
 	if err := pollHealthz(runCtx, healthAddr, 10*time.Second); err != nil {
@@ -478,7 +537,9 @@ func TestRun_Positive_ReadyzFollowsTheGatewayOverTheRealEntry(t *testing.T) {
 }
 
 func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing.T) {
-	healthAddr := allocateFreePort(t)
+	deps := defaultDependencies()
+	healthAddr, listen := holdHealthListener(t)
+	deps.listenHealth = listen
 	readyGate := make(chan struct{})
 	identified := setupFakeDiscord(t, readyGate, testAppID)
 	getenv := setupBotEnv(t, testAppID, testGuildID, healthAddr)
@@ -488,7 +549,7 @@ func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing
 
 	runErrCh := make(chan error, 1)
 	go func() {
-		runErrCh <- run(runCtx, nil, getenv, io.Discard, defaultDependencies())
+		runErrCh <- run(runCtx, nil, getenv, io.Discard, deps)
 	}()
 
 	if err := pollHealthz(runCtx, healthAddr, 10*time.Second); err != nil {
@@ -519,7 +580,9 @@ func TestRun_Negative_ReadyzStaysUnreadyWhenTheGatewayNeverSendsReady(t *testing
 }
 
 func TestRun_Boundary_ReadyzTurnsUnreadyAtShutdown(t *testing.T) {
-	healthAddr := allocateFreePort(t)
+	deps := defaultDependencies()
+	healthAddr, listen := holdHealthListener(t)
+	deps.listenHealth = listen
 	readyGate := make(chan struct{})
 	setupFakeDiscord(t, readyGate, testAppID)
 	getenv := setupBotEnv(t, testAppID, testGuildID, healthAddr)
@@ -529,7 +592,7 @@ func TestRun_Boundary_ReadyzTurnsUnreadyAtShutdown(t *testing.T) {
 
 	runErrCh := make(chan error, 1)
 	go func() {
-		runErrCh <- run(runCtx, nil, getenv, io.Discard, defaultDependencies())
+		runErrCh <- run(runCtx, nil, getenv, io.Discard, deps)
 	}()
 
 	if err := pollHealthz(runCtx, healthAddr, 10*time.Second); err != nil {

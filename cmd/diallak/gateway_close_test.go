@@ -146,9 +146,11 @@ func startBot(t *testing.T, g *closingGateway) *runningBot {
 	restSrv := startFakeREST(t, testAppID, g.wsURL)
 	redirectDiscord(t, restSrv.URL)
 	ctx, cancel := context.WithCancel(context.Background())
-	b := &runningBot{addr: allocateFreePort(t), cancel: cancel, done: make(chan struct{})}
+	addr, listen := holdHealthListener(t)
+	b := &runningBot{addr: addr, cancel: cancel, done: make(chan struct{})}
 	getenv := setupBotEnv(t, testAppID, testGuildID, b.addr)
 	deps := defaultDependencies()
+	deps.listenHealth = listen
 	deps.runDiscord = func(ctx context.Context, cfg discord.BotConfig) error {
 		report := cfg.ReportReady
 		cfg.ReportReady = func(v bool) {
