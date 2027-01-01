@@ -282,8 +282,12 @@ rules:
   # side, so a fake server in another package can get that port: the code under
   # test cannot bind it, and the fake server counts requests meant for someone
   # else. Decided only for a close in the same function after the address was
-  # assigned to a variable, outside defer and function literals. Not decided: an
-  # address used without a variable, a close in a helper, or httptest servers.
+  # assigned to a variable, outside defer. Not decided: a close inside a function
+  # literal, even when the whole sequence stands there (a t.Run body), a listener
+  # assigned with =, net.ListenTCP, an address used without a variable, a close
+  # in a helper, or httptest servers. Also reported, although nothing is reused:
+  # a close after the last use of the address, and a close on an error branch.
+  # Use defer or t.Cleanup there.
   - id: no-freed-port-reuse
     languages: [go]
     severity: ERROR
