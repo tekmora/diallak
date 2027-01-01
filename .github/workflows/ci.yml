@@ -111,7 +111,7 @@ jobs:
       - name: Install praetorctl
         if: github.event.pull_request.draft != true
         env:
-          PRAETOR_REF: d4269e674494770a038c59b9917ddc30be0a4d85
+          PRAETOR_REF: abaf8b7e353c5cf14772ef174404272007519423
         run: |
           go install "github.com/cordanaLLM/praetor/cmd/standardsctl@${PRAETOR_REF}"
           ln -s "$(go env GOPATH)/bin/standardsctl" "$(go env GOPATH)/bin/praetorctl"
@@ -120,8 +120,13 @@ jobs:
       - name: Context integrity
         if: github.event.pull_request.draft != true
         run: praetorctl compile-context --verify
+      # The audit reads the shared Renovate preset through the GitHub API.
+      # Without a token, it shares the runner address's anonymous rate limit
+      # and fails at random.
       - name: HISS audit
         if: github.event.pull_request.draft != true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: praetorctl audit
       # REUSE lint (reuse.yml) runs the action below on the tree. These steps
       # run the same pinned action on two roots planted from REUSE.toml: one
@@ -271,6 +276,7 @@ jobs:
         shell: bash
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
         # The shell starts with -e; it is off here so that a failing gate
         # still writes the summary before the step exits with its code.
         run: |
