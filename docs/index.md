@@ -34,13 +34,14 @@ answers `/ask` from project documentation. Copy the digest from the release,
 The two SBOM files list the software in the Linux images for AMD64 and ARM64.
 
 **Current source.** The stable image predates `/areas`, `/bug`, moderation
-commands and rule-based answers. To try those features, check out
+commands, news posts and rule-based answers. To try those features, check out
 [`main`](https://github.com/tekmora/diallak/tree/main) and run
 `go build -o diallak ./cmd/diallak` from the repository root.
 
 The [0.10 roadmap](roadmap.md) covers work beyond those releases. Testing
-has used a simulated Discord server. The [live trial](live-test.md) and
-channel migration are still ahead. Supporter roles stay off by default.
+has used a [simulated Discord server](https://github.com/tekmora/diallak/blob/main/internal/discord/run_gateway_test.go).
+The [live trial](live-test.md) and channel migration are still ahead.
+Supporter roles [stay off by default](product.md#version-010).
 
 ## Start here
 
