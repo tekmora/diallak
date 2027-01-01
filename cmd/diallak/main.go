@@ -49,6 +49,7 @@ type dependencies struct {
 	readServer          func(ctx context.Context, token string, guildID uint64) (*serverplan.Snapshot, error)
 	applyServer         func(ctx context.Context, token string, guildID uint64, in discord.ApplyInput, out io.Writer) error
 	pushRoleConnections func(ctx context.Context, token string, records []disgodiscord.ApplicationRoleConnectionMetadata, out io.Writer) error
+	listenHealth        func(ctx context.Context, addr string) (net.Listener, error)
 }
 
 func defaultDependencies() dependencies {
@@ -59,6 +60,7 @@ func defaultDependencies() dependencies {
 		readServer:          discord.ReadServer,
 		applyServer:         discord.ApplyServer,
 		pushRoleConnections: discord.PushRoleConnections,
+		listenHealth:        health.Listen,
 	}
 }
 
@@ -142,7 +144,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, out io.
 	if *serverMode != "" {
 		return executeServerCommand(ctx, cfg, *serverMode, out, deps.readServer)
 	}
-	return executeBotRun(ctx, cfg, out, deps.runDiscord)
+	return executeBotRun(ctx, cfg, out, deps)
 }
 
 func validateCommandFlags(serverMode string, registerCmds bool, roleConnMode string) error {
@@ -356,9 +358,9 @@ func executeBotRun(
 	ctx context.Context,
 	cfg config.Config,
 	out io.Writer,
-	runDiscord func(ctx context.Context, cfg discord.BotConfig) error,
+	deps dependencies,
 ) (err error) {
-	hh, err := initHealth(ctx, cfg.HealthAddr)
+	hh, err := initHealth(ctx, cfg.HealthAddr, deps.listenHealth)
 	if err != nil {
 		return err
 	}
@@ -400,7 +402,7 @@ func executeBotRun(
 		return err
 	}
 
-	return runDiscordWithHealth(ctx, hh, hh.takeListener(), botCfg, runDiscord)
+	return runDiscordWithHealth(ctx, hh, hh.takeListener(), botCfg, deps.runDiscord)
 }
 
 func probeModel(ctx context.Context, gate *model.Gate) error {
@@ -570,11 +572,18 @@ type healthHarness struct {
 	ln     net.Listener
 }
 
-func initHealth(ctx context.Context, addr string) (*healthHarness, error) {
+func initHealth(
+	ctx context.Context,
+	addr string,
+	listen func(ctx context.Context, addr string) (net.Listener, error),
+) (*healthHarness, error) {
 	if addr == "" {
 		return nil, nil
 	}
-	ln, err := health.Listen(ctx, addr)
+	if listen == nil {
+		return nil, fmt.Errorf("%s: no listen function was given", config.EnvHealthAddr)
+	}
+	ln, err := listen(ctx, addr)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", config.EnvHealthAddr, err)
 	}

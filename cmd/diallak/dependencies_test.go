@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/tekmora/diallak/internal/discord"
+	"github.com/tekmora/diallak/internal/health"
 )
 
 // The tests of run inject stand-ins for the four calls to Discord. This test
@@ -45,6 +46,14 @@ func TestDefaultDependencies_Boundary_EveryCallIsSet(t *testing.T) {
 		if deps.Field(i).IsNil() {
 			t.Errorf("defaultDependencies().%s is nil", deps.Type().Field(i).Name)
 		}
+	}
+}
+
+// The tests of run set listenHealth themselves, so none of them notices when
+// main gets another default.
+func TestDefaultDependencies_Positive_MainBindsTheHealthAddressItself(t *testing.T) {
+	if !sameFunction(defaultDependencies().listenHealth, health.Listen) {
+		t.Error("defaultDependencies().listenHealth is not health.Listen")
 	}
 }
 
