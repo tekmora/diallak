@@ -13,7 +13,7 @@ Diallak is a Discord bot that answers questions with links to project documentat
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/brand/readme-phone.png">
-  <img src="docs/assets/brand/readme.png" width="100%" alt="Diallak. A harbour information booth with an open book and a service bell.">
+  <img src="docs/assets/brand/readme.png" width="100%" alt="Diallak, answers with sources. A harbour information booth with an open book and a service bell.">
 </picture>
 
 [Try it locally](#try-it) | [Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
@@ -33,12 +33,14 @@ answers `/ask` from project documentation. Copy the digest from the release,
 The two SBOM files list the software in the Linux images for AMD64 and ARM64.
 
 **Current source.** The stable image predates `/areas`, `/bug`, moderation
-commands, news posts and rule-based answers. To try those features, check out
+commands, news posts, rule-based answers and first answers in the support
+forum. To try those features, check out
 [`main`](https://github.com/tekmora/diallak/tree/main) and run
 `go build -o diallak ./cmd/diallak` from the repository root, then
 [configure the bot](docs/configuration.md).
 
-The [0.10 roadmap](docs/roadmap.md) covers work that is not in 0.4.2. Testing
+[Version 0.10](docs/product.md#version-010) covers work that is not in 0.4.2,
+and the [roadmap](docs/roadmap.md) lists what comes next. Testing
 has used a [simulated Discord server](internal/discord/run_gateway_test.go).
 The [live trial](docs/live-test.md) and channel migration are still ahead.
 Supporter roles [stay off by default](docs/product.md#version-010).
