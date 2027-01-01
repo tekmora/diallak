@@ -275,3 +275,37 @@ rules:
       # raw text, decides what follows the wait.
       - pattern: <-$REQ.Context().Done()
       - pattern-regex: '\.Context\(\)\.Done\(\)(?!\)*:?\s*(?://[^\n]*\n\s*)*panic\(http\.ErrAbortHandler\))'
+
+  # ── HISS-15 · a port stays bound until its user has it ─────────────────────
+  # Binding port 0, reading the address and closing the listener leaves the port
+  # free for a moment. Go runs the test packages of this repository side by
+  # side, so a fake server in another package can get that port: the code under
+  # test cannot bind it, and the fake server counts requests meant for someone
+  # else. Decided only for a close in the same function after the address was
+  # assigned to a variable, outside defer and function literals. Not decided: an
+  # address used without a variable, a close in a helper, or httptest servers.
+  - id: no-freed-port-reuse
+    languages: [go]
+    severity: ERROR
+    message: >-
+      This frees the port after its address was read, so another process can
+      take it before the address is used. Keep the listener open and hand it
+      over, as holdHealthListener in cmd/diallak does.
+    patterns:
+      - pattern: $LN.Close()
+      - pattern-either:
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+      - metavariable-pattern:
+          metavariable: $READ
+          pattern: <... $LN.Addr() ...>
+      - pattern-not-inside: defer $F(...)
+      - pattern-not-inside: func(...) { ... }
