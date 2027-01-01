@@ -114,6 +114,23 @@ func TestHoldHealthListener_Boundary_NobodyTakesThePortBeforeRun(t *testing.T) {
 	}
 }
 
+func TestInitHealth_Negative_AddressWithoutAListenFunctionIsAnError(t *testing.T) {
+	hh, err := initHealth(context.Background(), "127.0.0.1:0", nil)
+	if err == nil || !strings.Contains(err.Error(), config.EnvHealthAddr) {
+		t.Fatalf("initHealth = %v, want an error that names %s", err, config.EnvHealthAddr)
+	}
+	if hh != nil {
+		t.Errorf("initHealth returned a harness next to the error")
+	}
+}
+
+func TestInitHealth_Boundary_NoAddressNeedsNoListenFunction(t *testing.T) {
+	hh, err := initHealth(context.Background(), "", nil)
+	if err != nil || hh != nil {
+		t.Fatalf("initHealth = %v, %v, want no harness and no error", hh, err)
+	}
+}
+
 func createWSSender(conn *websocket.Conn, useZstd bool) (func([]byte) error, func() error, error) {
 	// The READY sender and the heartbeat answers write from two goroutines.
 	var mu sync.Mutex

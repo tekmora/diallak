@@ -281,13 +281,14 @@ rules:
   # free for a moment. Go runs the test packages of this repository side by
   # side, so a fake server in another package can get that port: the code under
   # test cannot bind it, and the fake server counts requests meant for someone
-  # else. Decided only for a close in the same function after the address was
-  # assigned to a variable, outside defer. Not decided: a close inside a function
-  # literal, even when the whole sequence stands there (a t.Run body), a listener
-  # assigned with =, net.ListenTCP, an address used without a variable, a close
-  # in a helper, or httptest servers. Also reported, although nothing is reused:
-  # a close after the last use of the address, and a close on an error branch.
-  # Use defer or t.Cleanup there.
+  # else. Reported when a function, or a function literal such as a t.Run body,
+  # binds the listener, assigns its address, closes it and then uses what the
+  # address was assigned to. Not decided: a listener assigned with = or from a
+  # call not written x.Listen (an own helper, a function value, net.ListenTCP,
+  # net.ListenPacket), an address given back by a bare return, a close in a
+  # helper or through a method value, and httptest servers. Also reported,
+  # although nothing is reused: a close on a branch that returns before a later
+  # use, and a close in a goroutine. Use defer or t.Cleanup there.
   - id: no-freed-port-reuse
     languages: [go]
     severity: ERROR
@@ -303,13 +304,95 @@ rules:
               ...
               $ADDR := $READ
               ...
+              $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+              $E := $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+              $E = $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+              if $E := $LN.Close(); $COND { ... }
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+              if $E = $LN.Close(); $COND { ... }
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR := $READ
+              ...
+              return ..., <... $ADDR ...>, ..., $LN.Close()
           - pattern-inside: |
               $LN, $ERR := $NET.Listen(...)
               ...
               $ADDR = $READ
               ...
+              $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+              $E := $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+              $E = $LN.Close()
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+              if $E := $LN.Close(); $COND { ... }
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+              if $E = $LN.Close(); $COND { ... }
+              ...
+              <... $ADDR ...>
+          - pattern-inside: |
+              $LN, $ERR := $NET.Listen(...)
+              ...
+              $ADDR = $READ
+              ...
+              return ..., <... $ADDR ...>, ..., $LN.Close()
       - metavariable-pattern:
           metavariable: $READ
           pattern: <... $LN.Addr() ...>
+      - pattern-not-inside: $T.Cleanup(...)
       - pattern-not-inside: defer $F(...)
-      - pattern-not-inside: func(...) { ... }

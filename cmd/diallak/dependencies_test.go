@@ -49,8 +49,8 @@ func TestDefaultDependencies_Boundary_EveryCallIsSet(t *testing.T) {
 	}
 }
 
-// The tests of run hand it a listener they already hold, so none of them
-// reaches the function main binds the health address with.
+// The tests of run set listenHealth themselves, so none of them notices when
+// main gets another default.
 func TestDefaultDependencies_Positive_MainBindsTheHealthAddressItself(t *testing.T) {
 	if !sameFunction(defaultDependencies().listenHealth, health.Listen) {
 		t.Error("defaultDependencies().listenHealth is not health.Listen")

@@ -580,6 +580,9 @@ func initHealth(
 	if addr == "" {
 		return nil, nil
 	}
+	if listen == nil {
+		return nil, fmt.Errorf("%s: no listen function was given", config.EnvHealthAddr)
+	}
 	ln, err := listen(ctx, addr)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", config.EnvHealthAddr, err)
