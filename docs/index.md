@@ -9,11 +9,11 @@ hide:
 
 <div class="vx-hero__intro" markdown>
 
-# Ask a question in Discord
+# Try Diallak locally
 
-Diallak searches the documentation for projects in the
-[Lusoris Discord hub](https://discord.gg/xrNmh56vb7). Each answer points back
-to its source. You can try the search locally without a bot token or an AI model.
+Diallak answers questions with links to project documentation. The bot is
+**not live in the [Lusoris Discord hub](https://discord.gg/xrNmh56vb7) yet**.
+Try the local search without a bot token or an AI model.
 
 [Run the evaluation](getting-started.md#run-the-evaluation){ .md-button .md-button--primary }
 [How answers work](rule-answers.md){ .md-button }
@@ -28,12 +28,15 @@ to its source. You can try the search locally without a bot token or an AI model
 
 </div>
 
-**Run the container.** Copy the image digest from the
-[latest stable release](https://github.com/tekmora/diallak/releases/latest),
-[verify the image](verify-release.md) and follow the
-[hosting guide](hosting.md). The two SBOM files list the software in the
-Linux images for AMD64 and ARM64. [Release history](https://github.com/tekmora/diallak/releases)
-includes preview builds.
+**Stable image.** [Version 0.4.2](https://github.com/tekmora/diallak/releases/tag/v0.4.2)
+answers `/ask` from project documentation. Copy the digest from the release,
+[verify the image](verify-release.md) and follow the [hosting guide](hosting.md).
+The two SBOM files list the software in the Linux images for AMD64 and ARM64.
+
+**Current source.** The stable image predates `/areas`, `/bug`, moderation
+commands and rule-based answers. To try those features, check out
+[`main`](https://github.com/tekmora/diallak/tree/main) and run
+`go build -o diallak ./cmd/diallak` from the repository root.
 
 The [0.10 roadmap](roadmap.md) covers work beyond those releases. Testing
 has used a simulated Discord server. The [live trial](live-test.md) and

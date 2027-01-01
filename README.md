@@ -3,7 +3,9 @@
 
 # Diallak
 
-Diallak answers questions in the Lusoris Discord with links to the project documentation it used.
+Diallak is a Discord bot that answers questions with links to project documentation.
+
+**The bot is not live in the Lusoris Discord yet.** You can try it locally.
 
 [![Latest release](https://img.shields.io/github/v/release/tekmora/diallak?style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/tekmora/diallak/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/actions/workflows/ci.yml)
@@ -23,18 +25,21 @@ Try the [SnatchArr evaluation](docs/getting-started.md) without a Discord
 token. The bot uses [Go](https://go.dev/) and [disgo](https://github.com/disgoorg/disgo)
 to find answers in a local index. It runs without an AI model.
 
-**Run the container.** Copy the image digest from the
-[latest stable release](https://github.com/tekmora/diallak/releases/latest),
-[verify the image](docs/verify-release.md) and follow the
-[hosting guide](docs/hosting.md). The two SBOM files list the software in the
-Linux images for AMD64 and ARM64. [Release history](https://github.com/tekmora/diallak/releases)
-includes preview builds.
+**Stable image.** [Version 0.4.2](https://github.com/tekmora/diallak/releases/tag/v0.4.2)
+answers `/ask` from project documentation. Copy the digest from the release,
+[verify the image](docs/verify-release.md) and follow the [hosting guide](docs/hosting.md).
+The two SBOM files list the software in the Linux images for AMD64 and ARM64.
+
+**Current source.** The stable image predates `/areas`, `/bug`, moderation
+commands and rule-based answers. To try those features, check out
+[`main`](https://github.com/tekmora/diallak/tree/main) and run
+`go build -o diallak ./cmd/diallak` from the repository root.
 
 The [0.10 roadmap](docs/roadmap.md) covers work beyond those releases. Testing
 has used a simulated Discord server. The [live trial](docs/live-test.md) and
 channel migration are still ahead. Supporter roles stay off by default.
 
-## What it does
+## What the current source supports
 
 - **Answers from the docs:** `/ask` and opted-in forum posts reply from rules
   or cited excerpts, without a model ([rule answers](docs/rule-answers.md)).
