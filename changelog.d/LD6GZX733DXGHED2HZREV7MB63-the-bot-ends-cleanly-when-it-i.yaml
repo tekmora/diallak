@@ -1,0 +1,2 @@
+type: fixed
+title: The bot ends cleanly when it is stopped while Discord is still confirming the connection; it no longer keeps the library part for voice, which it never used

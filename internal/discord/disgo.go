@@ -605,7 +605,14 @@ func buildClient(
 	if opts.restURL != "" {
 		botOpts = append(botOpts, bot.WithRestClientConfigOpts(rest.WithURL(opts.restURL)))
 	}
-	return disgo.New(cfg.Token, botOpts...)
+	client, err := disgo.New(cfg.Token, botOpts...)
+	if err != nil {
+		return nil, err
+	}
+	// The bot uses no voice. disgo 0.21.0 resets the voice connections without its lock on Close,
+	// while the READY handler may still read them; without a manager it skips both.
+	client.VoiceManager = nil
+	return client, nil
 }
 
 func cacheForumChannel(channel discord.GuildChannel) bool {
