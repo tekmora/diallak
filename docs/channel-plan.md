@@ -291,8 +291,8 @@ it out of the page):
   Saeptum, Tornus, Cistula and Peritia hold decision records only, so a rule
   answer for them would quote a decision record. Whether their README serves
   instead is open until their first trigger is written.
-- **Two tags left.** A new product repository past the 18th tag needs a
-  decision on which tags to merge.
+- **Three tags left.** A fourth new product repository needs a decision on
+  which tags to merge.
 - **The two unseen channels.** `moderator-only` and `cauda-alerts`, until a
   read can see them.
 - **Topics and tags as data.** Whether the apply path learns to set channel
