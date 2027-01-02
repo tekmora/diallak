@@ -195,8 +195,8 @@ func checkPlantedTrigger(t *testing.T, from, to string) {
 
 func TestRuleTable_Positive_TriggerRepositoriesInChannelPlan(t *testing.T) {
 	plan := readChannelPlanRepositories(t)
-	if len(plan) != 13 {
-		t.Fatalf("channel plan product repositories = %d, want 13", len(plan))
+	if len(plan) != 12 {
+		t.Fatalf("channel plan product repositories = %d, want 12", len(plan))
 	}
 	table, err := rules.Table()
 	if err != nil {

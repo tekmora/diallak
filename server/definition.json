@@ -431,8 +431,7 @@
         {"name": "VMAFx", "opt_in": false, "moderated": false},
         {"name": "Pelorus", "opt_in": false, "moderated": false},
         {"name": "SnatchArr", "opt_in": false, "moderated": false},
-        {"name": "Rhizomorph", "opt_in": false, "moderated": false},
-        {"name": "Embodied", "opt_in": false, "moderated": false}
+        {"name": "Rhizomorph", "opt_in": false, "moderated": false}
       ],
       "access": [
         {
@@ -1114,8 +1113,7 @@
       "plurano/tornus",
       "plurano/cistula",
       "plurano/peritia",
-      "lusoris/rhizomorph",
-      "lusoris/embodied"
+      "lusoris/rhizomorph"
     ],
     "feeds": [],
     "discussions_channel": "lounge"

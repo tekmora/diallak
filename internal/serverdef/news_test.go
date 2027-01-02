@@ -69,7 +69,7 @@ func TestValidate_Positive_CommittedNewsBlock(t *testing.T) {
 		"jellysin/plugin-lastfm", "jellysin/plugin-snatcharr", "jellysin/plugin-trakt",
 		"plurano/goenvoy", "plurano/sveltesentio", "plurano/amussis", "plurano/horistes",
 		"plurano/saeptum", "plurano/tornus", "plurano/cistula", "plurano/peritia",
-		"lusoris/rhizomorph", "lusoris/embodied",
+		"lusoris/rhizomorph",
 	}
 	if len(want) > MaxNewsRepositories {
 		t.Fatalf("the pinned list holds %d repositories, above the cap %d", len(want), MaxNewsRepositories)

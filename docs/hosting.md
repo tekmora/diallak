@@ -107,7 +107,7 @@ message that names it.
 - **A GitHub App installation token is required above 10 own repositories.**
   With news enabled, the token is optional up to 10 own repositories and the
   bot refuses to start above that without it. The committed definition lists
-  20 repositories ([ADR-0032](adr/0032-every-product-in-release-news.md)).
+  19 repositories ([ADR-0032](adr/0032-every-product-in-release-news.md)).
   `DIALLAK_NEWS_GITHUB_TOKEN_FILE` names a regular file up to 4096 bytes. The
   deployment writes a read-only GitHub App installation token there and
   refreshes it at the same path before its one-hour expiry. The bot validates
