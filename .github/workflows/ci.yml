@@ -111,7 +111,7 @@ jobs:
       - name: Install praetorctl
         if: github.event.pull_request.draft != true
         env:
-          PRAETOR_REF: eb61b85eea5a83b7ef59d31ae3d7b76e04e6f9b7
+          PRAETOR_REF: 1ace5a06a53dd7ee1f0755539d1f77669438cf9d
         run: |
           go install "github.com/cordanaLLM/praetor/cmd/standardsctl@${PRAETOR_REF}"
           ln -s "$(go env GOPATH)/bin/standardsctl" "$(go env GOPATH)/bin/praetorctl"
