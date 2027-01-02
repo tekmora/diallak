@@ -53,3 +53,10 @@ path = ["docs/assets/fonts/jetbrains-mono/*.woff2", "docs/assets/fonts/jetbrains
 precedence = "override"
 SPDX-FileCopyrightText = "2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)"
 SPDX-License-Identifier = "OFL-1.1"
+
+# Diallak artwork from plurano/lineamentum at 4a98ec4fc0179c87585c7525f29213233fd53b90.
+[[annotations]]
+path = ["docs/assets/brand/*.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The Lusoris Authors"
+SPDX-License-Identifier = "EUPL-1.2"

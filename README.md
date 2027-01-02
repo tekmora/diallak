@@ -3,31 +3,50 @@
 
 # Diallak
 
-Diallak is the Discord bot of the Lusoris community hub.
-It answers questions from project documentation, without an AI model.
+Diallak is a Discord bot that answers questions with links to project documentation.
+
+**The bot is not live in the Lusoris Discord yet.** You can try it locally.
 
 [![Latest release](https://img.shields.io/github/v/release/tekmora/diallak?style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/tekmora/diallak/ci.yml?branch=main&label=CI&style=for-the-badge&labelColor=111a35)](https://github.com/tekmora/diallak/actions/workflows/ci.yml)
 [![Licence: EUPL-1.2](https://img.shields.io/badge/licence-EUPL--1.2-3b82f6?style=for-the-badge&labelColor=111a35)](LICENSE)
 
-[Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/brand/readme-phone.png">
+  <img src="docs/assets/brand/readme.png" width="100%" alt="Diallak, answers with sources. A harbour information booth with an open book and a service bell.">
+</picture>
+
+[Try it locally](#try-it) | [Documentation](https://tekmora.github.io/diallak/) | [Discord hub](https://discord.gg/xrNmh56vb7) | [Releases](https://github.com/tekmora/diallak/releases)
 
 </div>
 <!-- markdownlint-enable MD013 MD033 MD041 -->
 
-It is written in Go with disgo and serves the members, moderators and operator
-of that one server.
+Try the [SnatchArr evaluation](docs/getting-started.md) without a Discord
+token. The bot is written in [Go](https://go.dev/) with
+[disgo](https://github.com/disgoorg/disgo). It finds answers in a local index
+and runs without an AI model.
 
-**Community:** [Discord](https://discord.gg/xrNmh56vb7)
+**Stable image.** [Version 0.4.2](https://github.com/tekmora/diallak/releases/tag/v0.4.2)
+answers `/ask` from project documentation. Copy the digest from the release,
+[verify the image](docs/verify-release.md) and follow its
+[hosting guide](https://github.com/tekmora/diallak/blob/v0.4.2/docs/hosting.md).
+The two SBOM files list the software in the Linux images for AMD64 and ARM64.
 
-> **Status: built, not live.** The functions of version 0.10 are built and have
-> been tested against a fake Discord only; the new channel layout is still
-> planned. The supporter roles stay off until a deployment switches them on. The
-> live test and the switch from the bot that runs today are still to come.
-> Scope: [product definition](docs/product.md). Versions:
-> [releases](https://github.com/tekmora/diallak/releases).
+**Current source.** The stable image predates `/areas`, `/bug`, moderation
+commands, news posts, discussion announcements, rule-based answers and first
+answers in the support forum. To try those features, check out
+[`main`](https://github.com/tekmora/diallak/tree/main) and run
+`go build -o bin/diallak ./cmd/diallak` from the repository root, then
+[configure the bot](docs/configuration.md). Where that guide runs `diallak`,
+run `./bin/diallak` from the repository root instead.
 
-## What it does
+[Version 0.10](docs/product.md#version-010) covers work that is not in 0.4.2,
+and the [roadmap](docs/roadmap.md) lists what comes next. Testing
+has used a [simulated Discord server](internal/discord/run_gateway_test.go).
+The [live trial](docs/live-test.md) and channel migration are still ahead.
+Supporter roles [stay off by default](docs/product.md#version-010).
+
+## What the current source supports
 
 - **Answers from the docs:** `/ask` and opted-in forum posts reply from rules
   or cited excerpts, without a model ([rule answers](docs/rule-answers.md)).
@@ -129,7 +148,8 @@ first.
 Code: [EUPL-1.2](LICENSE). Documentation text, which is this file and everything
 under [`docs/`](docs/): [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
 Fonts under [`docs/assets/fonts/`](docs/assets/fonts/) are
-[OFL-1.1](LICENSES/OFL-1.1.txt); the stylesheet and the build requirements under
+[OFL-1.1](LICENSES/OFL-1.1.txt); the stylesheet, the brand images under
+[`docs/assets/brand/`](docs/assets/brand/) and the build requirements under
 `docs/` are EUPL-1.2, like the code.
 [`REUSE.toml`](REUSE.toml) states the licence of every path, and `reuse lint`
 checks it.

@@ -9,34 +9,44 @@ hide:
 
 <div class="vx-hero__intro" markdown>
 
-# Diallak
+# Try Diallak locally
 
-Diallak is the community bot of the
-[Lusoris Discord hub](https://discord.gg/xrNmh56vb7), written in Go with disgo.
-It serves that one server only and answers from the projects' documentation
-without an AI model.
+Diallak answers questions with links to project documentation. The bot is
+**not live in the [Lusoris Discord hub](https://discord.gg/xrNmh56vb7) yet**.
+Try the local search without a bot token or an AI model.
 
-[Try it](getting-started.md){ .md-button .md-button--primary }
-[What it does](product.md){ .md-button }
+[Run the evaluation](getting-started.md#run-the-evaluation){ .md-button .md-button--primary }
+[How answers work](rule-answers.md){ .md-button }
 
 </div>
 
-<div class="vx-hero__command" markdown>
+<div class="vx-hero__art" markdown>
 
-Run the retrieval evaluation without a Discord token
-
-```bash
-go test -v ./internal/eval -run TestSnatchArrEval
-```
+![Diallak, answers with sources: the harbour information booth](assets/brand/hero.png)
 
 </div>
 
 </div>
 
-**Status: built, not live.** The functions of version 0.10 are built and tested
-against a fake Discord only; the new channel layout is still planned. The
-supporter roles stay off until a deployment switches them on; see the
-[product definition](product.md) and the [roadmap](roadmap.md).
+**Stable image.** [Version 0.4.2](https://github.com/tekmora/diallak/releases/tag/v0.4.2)
+answers `/ask` from project documentation. Copy the digest from the release,
+[verify the image](verify-release.md) and follow its
+[hosting guide](https://github.com/tekmora/diallak/blob/v0.4.2/docs/hosting.md).
+The two SBOM files list the software in the Linux images for AMD64 and ARM64.
+
+**Current source.** The stable image predates `/areas`, `/bug`, moderation
+commands, news posts, discussion announcements, rule-based answers and first
+answers in the support forum. To try those features, check out
+[`main`](https://github.com/tekmora/diallak/tree/main) and run
+`go build -o bin/diallak ./cmd/diallak` from the repository root, then
+[configure the bot](configuration.md). Where that guide runs `diallak`,
+run `./bin/diallak` from the repository root instead.
+
+[Version 0.10](product.md#version-010) covers work that is not in 0.4.2,
+and the [roadmap](roadmap.md) lists what comes next. Testing
+has used a [simulated Discord server](https://github.com/tekmora/diallak/blob/main/internal/discord/run_gateway_test.go).
+The [live trial](live-test.md) and channel migration are still ahead.
+Supporter roles [stay off by default](product.md#version-010).
 
 ## Start here
 
@@ -53,7 +63,7 @@ supporter roles stay off until a deployment switches them on; see the
 
 </div>
 
-## What it does
+## What the current source supports
 
 <div class="grid cards" markdown>
 
