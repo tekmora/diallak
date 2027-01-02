@@ -128,18 +128,19 @@ func TestNewNews_Negative_ElevenRepositoriesWithoutToken(t *testing.T) {
 	}
 }
 
-func TestNewNews_Positive_TwentyRepositoriesWithTokenFile(t *testing.T) {
+func TestNewNews_Positive_EveryCommittedRepositoryWithTokenFile(t *testing.T) {
 	state := filepath.Join(t.TempDir(), "news.json")
 	cfg, err := config.Load(newsEnv(t, state))
 	if err != nil {
 		t.Fatalf("load news configuration: %v", err)
 	}
-	built, err := newNews(cfg, committedNewsDefinition(t))
+	def := committedNewsDefinition(t)
+	built, err := newNews(cfg, def)
 	if err != nil {
 		t.Fatalf("newNews with the committed definition and a token file: %v", err)
 	}
-	if built == nil || built.Runner == nil || len(built.Runner.Sources) != 40 {
-		t.Fatal("want a news runner with one release source and one advisory source for each of 20 repositories")
+	if built == nil || built.Runner == nil || len(built.Runner.Sources) != 2*len(def.News.Repositories) {
+		t.Fatalf("want a news runner with one release source and one advisory source for each of %d repositories", len(def.News.Repositories))
 	}
 
 	const rotated = "rotated-fixture-token"

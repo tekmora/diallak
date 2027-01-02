@@ -608,7 +608,6 @@ var productRepositories = map[string]string{
 	"Pelorus":    "vidiko/pelorus",
 	"SnatchArr":  "lusoris/SnatchArr",
 	"Rhizomorph": "lusoris/rhizomorph",
-	"Embodied":   "lusoris/embodied",
 }
 
 func missingProductNewsRepositories(repositories []string) []string {

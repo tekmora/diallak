@@ -30,9 +30,8 @@ and applying one plan. None of it was run against Discord
   [Peritia](https://github.com/plurano/peritia),
   [VMAFx](https://github.com/vidiko/vmafx),
   [Pelorus](https://github.com/vidiko/pelorus),
-  [SnatchArr](https://github.com/lusoris/SnatchArr),
-  [Rhizomorph](https://github.com/lusoris/rhizomorph) and
-  [Embodied](https://github.com/lusoris/embodied). Each repository explains
+  [SnatchArr](https://github.com/lusoris/SnatchArr) and
+  [Rhizomorph](https://github.com/lusoris/rhizomorph). Each repository explains
   its name. Forks and supporting repositories give no tag of their own; they
   fold into the tag of the product they serve. A product gets a channel of its
   own only as an area, once it passes a threshold
@@ -107,7 +106,7 @@ after the definition and a file over one mebibyte are refused
 | `choices` | The questions the bot's areas command offers and the role each option gives | 3 questions |
 | `automation` | Who does what: the bot, the platform or the operator, and whether it is built | 17 |
 | `settings` | The platform's filter rules and the server's verification level; absent, nothing of it is compared or changed | 3 filter rules and the verification level |
-| `news` | Own repositories, whose releases and advisories go to the announcement channel, the other feeds, each with the area it serves, and the text channel of the Discussions bridge; read by the bot, not applied to the server. More than 10 own repositories require the read-only GitHub token ([ADR-0032](adr/0032-every-product-in-release-news.md)) | 20 repositories and 0 feeds |
+| `news` | Own repositories, whose releases and advisories go to the announcement channel, the other feeds, each with the area it serves, and the text channel of the Discussions bridge; read by the bot, not applied to the server. More than 10 own repositories require the read-only GitHub token ([ADR-0032](adr/0032-every-product-in-release-news.md)) | 19 repositories and 0 feeds |
 | `invites` | Invites to create and compare, with their channel, purpose, limits and recorded code | 1 |
 <!-- markdownlint-enable MD013 -->
 
@@ -316,7 +315,7 @@ The part `news` says where the news function posts
   [`internal/news`](../internal/news)).
 
 A feed or a repository is added by a pull request to the
-[definition](../server/definition.json). The list holds 20 repositories, and
+[definition](../server/definition.json). The list holds 19 repositories, and
 a test in [`server/definition_test.go`](../server/definition_test.go) checks
 that every product of the hub is among them. The list of feeds stays empty
 until the operator names the sources for AI and video news.
