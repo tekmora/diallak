@@ -35,11 +35,12 @@ answers `/ask` from project documentation. Copy the digest from the release,
 The two SBOM files list the software in the Linux images for AMD64 and ARM64.
 
 **Current source.** The stable image predates `/areas`, `/bug`, moderation
-commands, news posts, rule-based answers and first answers in the support
-forum. To try those features, check out
+commands, news posts, discussion announcements, rule-based answers and first
+answers in the support forum. To try those features, check out
 [`main`](https://github.com/tekmora/diallak/tree/main) and run
-`go build -o diallak ./cmd/diallak` from the repository root, then
-[configure the bot](configuration.md).
+`go build -o bin/diallak ./cmd/diallak` from the repository root, then
+[configure the bot](configuration.md). Where that guide runs `diallak`,
+run `./bin/diallak` from the repository root instead.
 
 [Version 0.10](product.md#version-010) covers work that is not in 0.4.2,
 and the [roadmap](roadmap.md) lists what comes next. Testing
